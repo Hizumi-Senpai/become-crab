@@ -33,6 +33,7 @@
 - The Gemstone Crab's walk on the real model. It was drawn with a stand-in crab, and guesses that the legs are at the sides
 - Which dropped items of other players the game shows you, which the ground value depends on
 - Whether every hit is seen in a big crowd, which the damage share depends on
-- Three RuneLite calls are marked for developer tools: `setTransformedNpcId` and `setIdlePoseAnimation` for the full crab, which NPC Morph on the Plugin Hub uses too, and `setAnimation` for the summoning and the dance, which Dance Party uses too. A reviewer could still object.
+- The new color of the full crab, and its size now that the plugin draws it
+- One RuneLite call is marked for developer tools: `setAnimation` for the summoning and the dance, which Dance Party on the Plugin Hub uses too. A reviewer could still object.
 
 The pictures in `docs/images` are original pixel art, not game files.

@@ -32,7 +32,7 @@ final class CrabCrowd
 		this.client = client;
 	}
 
-	/** True for a player whose body is replaced by a Gemstone Crab. Asked many times per frame. */
+	/** True for a player whose body is replaced by a crab. Asked many times per frame. */
 	boolean hides(Object thing)
 	{
 		if (thing instanceof Player)
@@ -54,7 +54,7 @@ final class CrabCrowd
 		Player found = null;
 		for (Crabby crabby : crowd.values())
 		{
-			if (crabby.big.showing() && (found == null || crabby.player == me))
+			if (crabby.big.showing() && crabby.look.body == CrabForm.GEMSTONE_CRAB && (found == null || crabby.player == me))
 			{
 				found = crabby.player;
 			}
@@ -78,9 +78,9 @@ final class CrabCrowd
 				crabby.look = look;
 				crabby.costume.wear(player, look);
 				crabby.pet.follow(player, look.pet, look.petColor, petPercent);
-				if (look.body == CrabForm.GEMSTONE_CRAB)
+				if (look.body != null && !CrabCostume.disguised(player))
 				{
-					crabby.big.show(player, bigPercent, sideways);
+					crabby.big.show(player, look.body, look.body == CrabForm.GEMSTONE_CRAB ? bigPercent : 100, sideways);
 				}
 				else
 				{
@@ -122,13 +122,9 @@ final class CrabCrowd
 	void onAnimation(Player player)
 	{
 		Crabby crabby = find(player);
-		if (crabby != null)
+		if (crabby != null && player.getAnimation() != -1)
 		{
-			crabby.costume.onAnimation(player);
-			if (player.getAnimation() != -1)
-			{
-				crabby.big.attack();
-			}
+			crabby.big.attack();
 		}
 	}
 
