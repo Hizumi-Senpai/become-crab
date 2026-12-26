@@ -1,0 +1,188 @@
+CHAT|My grandma molts harder than that.
+CHAT|Is that your best weapon, or your only one?
+CHAT|I have barnacles that hit harder.
+CHAT|Do you come here often? You do. I counted. {visits}.
+CHAT|{visits} you have fought me. {visits}! And here I am.
+CHAT|After {visits}, you would think you had it figured out.
+CHAT|{first}, huh? I can always tell.
+CHAT|{first}? Do not worry, I will be gentle.
+CHAT|I am not even using my good claw.
+CHAT|I gave you {xp} XP. What did you ever give me?
+CHAT|{xp} XP from hitting one crab. Go outside.
+CHAT|You took {gems} gems off my back. I counted those too.
+CHAT|{gems} gems, and not one thank you card.
+CHAT|You know I just leave after ten minutes, right?
+CHAT|Tickles.
+CHAT|I have infinite health. Do you have infinite time?
+CHAT|You are starting to walk a bit sideways.
+CHAT|Nice hat. Would look better on a crab.
+CHAT|Everything becomes crab. Everything.
+CHAT|Are you still there? Blink twice.
+CHAT|Do not mind me, I am just a rock with feelings.
+CHAT|The last person who stood there is a crab now.
+CHAT|One of us. One of us.
+CHAT|Do my gems look big to you?
+CHAT|I am going to need you to exfoliate the left side too.
+CHAT|Your hands are looking a little... pinchy.
+MISS|Missed me. I am five tiles wide.
+MISS|How? I do not even move.
+MISS|I have zero defence. Zero.
+MISS|Were you aiming at the ground?
+MISS|Even the seagulls saw that one.
+MISS|I felt a breeze. Was that you?
+BIG_HIT|Ow! That was my favourite gem.
+BIG_HIT|Okay, that one I felt.
+BIG_HIT|Hey! Watch the shell!
+BIG_HIT|Who taught you that?
+BIG_HIT|Fine. That was a proper pinch.
+LEAVING|Ahh! I perish!
+LEAVING|Ahh, I perish! Just kidding. Next mine.
+LEAVING|Tell my gems... I loved them...
+LEAVING|Is this the end? No. It is a hole.
+LEAVING|Say hi to {relatives} for me!
+LEAVING|If you see {relatives}, tell them I won.
+LEAVING|Give my love to {relatives}.
+LEAVING|Look after {son} for me!
+LEAVING|Bored now. Bye!
+LEAVING|Catch me if you can, slowpoke.
+LEAVING|Clean up my shell, would you?
+LEAVING|Same time in eighteen seconds?
+LEAVING|I left you some gems. You are welcome.
+MELEE|Personal space! You are standing in my legs.
+MELEE|Up close I can see the fear. And the acne.
+MELEE|You swing like you are chopping a tree.
+MELEE|I trained {style} once. Then I got bored and grew gems.
+RANGED|Shooting me from over there? Come here and say that.
+RANGED|You are going to pick those up, right?
+RANGED|I am the size of a house. Aiming is cheating.
+RANGED|Afraid of a little pinch?
+MAGIC|Ooh, sparkles. I have those too.
+MAGIC|Do you have any idea what those runes cost?
+MAGIC|You smell like a wizard. It is not a compliment.
+MAGIC|Is that magic, or did you sneeze?
+WEAPON|{weapon}? Bold choice. Wrong, but bold.
+WEAPON|My dentist also uses the {weapon}.
+WEAPON|Did the {weapon} come with instructions?
+WEAPON|I ate the last {weapon} that came near me.
+LEVEL|Level {level} {style}? I expected more.
+LEVEL|Only {left} more levels to 99. No pressure.
+LEVEL|{name}, level {level}. I have met tougher seaweed.
+ALONE|Just you and me, {name}. Awkward.
+ALONE|Nobody else came? I wonder why.
+ALONE|Alone at last. Tell me about your clan.
+CROWD|{players} of you and I am still fine.
+CROWD|So many fans today!
+CROWD|One at a time, please. There is a line.
+HALF_CRAB|Nice claw. It suits you, cousin.
+HALF_CRAB|You are {kills} crabs in. There is no going back.
+HALF_CRAB|Does your mother know you are turning into this?
+HALF_CRAB|Welcome to the family. Please stop hitting me.
+RECORD|{hit}?! That is your best ever. I am almost proud.
+RECORD|New record. I will tell my grandkids about that one.
+RECORD|{hit} damage! Okay {name}, we get it.
+LAST_WINNER|{winner} did a number on me last time.
+LAST_WINNER|I still have a bruise from {winner}.
+LAST_WINNER|{winner} was crowned top crusher. Rude.
+RICH|Sheesh, y'all must be rich. {gp} just lying on the ground!
+RICH|{gp} on the floor and nobody picks it up?
+RICH|You dropped {gp}. I am keeping it.
+RICH|{gp} on the ground. I am going to buy a bigger shell.
+RICH|All these arrows... {gp} worth of littering.
+RISING|THE CRAB RISES!
+RISING|The crab cometh.
+RISING|I LIVE! Again.
+RISING|Who dares wake me? Oh. You again.
+RISING|Did you miss me? You all miss a lot.
+RISING|Behold! My shiny side.
+RISING|Ah, fresh air. And fresh victims.
+CHANT|All hail the crab!
+CHANT|The crab rises!
+CHANT|The crab cometh!
+CHANT|Praise the claw!
+CHANT|It walks sideways among us!
+CHANT|Hail the shiny one!
+CHANT|One of us! One of us!
+FULL_CRAB|You look just like my cousin from Rellekka.
+FULL_CRAB|No gems? Do not worry, you are still growing.
+FULL_CRAB|A crab hitting a crab. What has the world come to?
+FULL_CRAB|Finally, someone I can look in the eyestalks.
+SON|Is that my son?!
+SON|{son}?! Is that you? You have my gems!
+SON|Son! You never write!
+SON|{son}, put that down and hug your father.
+SON|You have your mother's claws, {son}.
+SON|Everyone, meet {son}. My pride and joy. Stop hitting me, son.
+SON|I left for ONE burrow and look how big you got!
+SON|Does your mother know you are out here hitting me?
+CHILD|Dad?!
+CHILD|Dad! You said ten minutes!
+CHILD|Not in front of my friends, Dad!
+CHILD|I am not little anymore, Dad!
+CHILD|Did you bring gems?
+CHILD|Mom says hi.
+SUMMONED|You called?
+SUMMONED|WHO SUMMONS ME? Oh. You again.
+SUMMONED|You could have just knocked.
+SUMMONED|Yes, yes, crab. That is my name. Do not wear it out.
+SUMMONED|I was in the bath!
+SUMMONED|The ritual worked. Now you have to live with it.
+SUMMONED|Louder! I could barely hear you through my shell.
+SUMMONED|Arms down, please. You are scaring the arrows.
+SUMMONED|My people! Please do not hit me this time.
+SUMMONED|You summon me every ten minutes. Get a hobby.
+SUMMONED|{summoners} of you, and nobody brought a snack?
+SUMMONED|{summoners} voices call my name. {summoners} idiots.
+SUMMONED|A choir of {summoners}! And all of you off key.
+CHAT|Only {togo} more until your {next}. Can you feel it?
+CHAT|{togo} more and you get your {next}. Then we talk.
+WELCOME|One more thing. Hold still. *PINCH*
+WELCOME|You stayed. You know what that means. *PINCH*
+WELCOME|Before I go... *PINCH*
+WELCOME|It is tradition. *PINCH*
+WELCOME|Give me your hand. No, the soft one. *PINCH*
+PINCH|You are ready for more. *PINCH*
+PINCH|Again. *PINCH* It gets easier.
+PINCH|You earned this one. *PINCH*
+PINCH|The last pinch was too small. *PINCH*
+PINCH|Look at you grow! *PINCH*
+OUCH|OW! Again?!
+OUCH|OW! Is that a... oh no.
+OUCH|OW! Why do I like it?
+OUCH|OW! I felt something grow!
+LEAVING|My shift is over.
+LEAVING|I left the oven on.
+LEAVING|You will miss me. You have missed me a lot already.
+LEAVING|Do not follow me. ...Fine, follow me.
+LEAVING|If anyone asks, you won.
+LEAVING|Time for my break. All eighteen seconds of it.
+LEAVING|I am not running away. I am walking away. Sideways.
+LEAVING|The pinch provides. Farewell!
+LEAVING|Down I go. Nobody touch my rock.
+CHAT|I had a name once. It had numbers in it.
+CHAT|I used to have a cape for every skill, you know.
+CHAT|They come for the XP. They stay for the pinch.
+CHAT|The old crabs say: hit, and be pinched.
+CHAT|There was an adventurer here before you. Nice guy. Crunchy now.
+CHAT|Ten thousand. That is all it took. Forget I said that.
+CHAT|Every crab here has a story. Most start with a sword.
+CHAT|Nobody is born with gems on their back. Think about it.
+CHAT|Somebody pinched me once, too. Look at me now.
+CHAT|Beautiful day to stand completely still.
+HALF_CRAB|The pinch is working. Slowly, but it is working.
+HALF_CRAB|I remember my first claw. I cried. Then I pinched someone.
+FULL_CRAB|So you finished the hard part. Now comes the shiny part.
+FULL_CRAB|You still use a weapon? Old habits, I suppose.
+GARY|Is that... Uncle Gary on your head?
+GARY|Take Uncle Gary off your head. Please.
+GARY|Uncle Gary always said he would travel.
+GARY|Hello, Uncle Gary. ...He is still mad at me.
+RAVE|You know the dance?! EVERYBODY!
+RAVE|Finally! A person of culture. Everybody, sideways!
+RAVE|Left! Left! Left! There is no right!
+NIGHT|It is {time}. Go to bed. I will still be here.
+NIGHT|Who fights a crab at {time}? Are you okay?
+NIGHT|Shh. It is {time}. The rocks are sleeping.
+CRABMAS|Merry Crabmas! You got me... damage. Again.
+CRABMAS|All I want for Crabmas is a day off.
+CRABMAS|Crabmas is about family. And pinching.
+ALONE|Finally, some quiet. Do not make it weird.

@@ -4,7 +4,7 @@
 
 A RuneLite plugin for the Gemstone Crab in Old School RuneScape. A burrow timer, damage tracking and totals, wrapped in a story about hitting one crab for much too long.
 
-**In testing, not on the Plugin Hub yet.** The moving pictures are from the real game, filmed with the 117 HD plugin. The still ones with the crabs are drawings.
+**Version 1.0 is submitted to the Plugin Hub and waiting for review.** The moving pictures are from the real game, filmed with the 117 HD plugin. The still ones with the crabs are drawings.
 
 ## The story
 
