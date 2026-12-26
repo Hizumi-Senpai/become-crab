@@ -86,6 +86,32 @@ final class CrabCostume
 		player.setAnimationFrame(0);
 	}
 
+	/** The game's own crab dance. Returns false while you are busy or walking, so try again later. */
+	static boolean dance(Player player)
+	{
+		if (player.getAnimation() != NONE || !standing(player))
+		{
+			return false;
+		}
+		player.setAnimation(AnimationID.HUMAN_EMOTE_CRABDANCE);
+		player.setAnimationFrame(0);
+		return true;
+	}
+
+	/** Nobody dances while they walk. */
+	static void stopDance(Player player)
+	{
+		if (player.getAnimation() == AnimationID.HUMAN_EMOTE_CRABDANCE && !standing(player))
+		{
+			player.setAnimation(NONE);
+		}
+	}
+
+	private static boolean standing(Player player)
+	{
+		return player.getPoseAnimation() == player.getIdlePoseAnimation();
+	}
+
 	/** The game just sent this player's real look again, so ours is gone. */
 	void refreshed(Player me)
 	{

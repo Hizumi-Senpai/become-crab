@@ -19,6 +19,7 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 
 | Crabs | Form |
 | ---: | --- |
+| 1 | Crab dance, and a taste of all the others |
 | 10 | Baby crab pet |
 | 50 | Crab claw |
 | 100 | Crab helmet |

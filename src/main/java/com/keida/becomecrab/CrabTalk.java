@@ -14,6 +14,8 @@ final class CrabTalk
 	{
 		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, TOP_PLAYER, TOP_IS_YOU, LAST_WINNER, RICH, HALF_CRAB, FULL_CRAB, SON,
 		MISS, BIG_HIT, RECORD, LEAVING, RISING,
+		/** Goodbye to someone who just beat their first crab. */
+		WELCOME,
 		/** The answer to everyone who summoned the crab. */
 		SUMMONED,
 		/** Said by the players on the board, not by the crab. */

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.9 (test version)
+
+- Your first crab: the crab welcomes you, and for a few seconds you turn into the forms you could unlock. "First crab show" under "Try a form" plays it again
+- New form at 1 crab: the crab dance, after every crab that counts
+- The chat line after each crab tells how many more until your next form
+
 ## 0.3.8 (test version)
 
 - Counts your total crab XP, shells and gems

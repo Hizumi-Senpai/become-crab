@@ -141,3 +141,10 @@ SUMMONED|You summon me every ten minutes. Get a hobby.
 SUMMONED|{summoners} of you, and nobody brought a snack?
 SUMMONED|{summoners} voices call my name. {summoners} idiots.
 SUMMONED|A choir of {summoners}! And all of you off key.
+WELCOME|You did not run away. You are one of us now.
+WELCOME|First one is free. Soon you will be a crab too.
+WELCOME|You pinched me well. You have the gift.
+WELCOME|Do not fight the pinchy feeling.
+WELCOME|Welcome to the shell. There is no way out.
+CHAT|Only {togo} more until your {next}. Can you feel it?
+CHAT|{togo} more and you get your {next}. Then we talk.

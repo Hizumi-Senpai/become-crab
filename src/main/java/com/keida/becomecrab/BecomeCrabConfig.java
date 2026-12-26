@@ -28,7 +28,7 @@ public interface BecomeCrabConfig extends Config
 
 	enum TryOn
 	{
-		OFF(null), BABY_CRAB(CrabForm.BABY_CRAB), CLAW(CrabForm.CLAW), HELMET(CrabForm.HELMET), BLUE_CRAB(CrabForm.BLUE_CRAB),
+		OFF(null), DANCE(CrabForm.DANCE), BABY_CRAB(CrabForm.BABY_CRAB), CLAW(CrabForm.CLAW), HELMET(CrabForm.HELMET), BLUE_CRAB(CrabForm.BLUE_CRAB),
 		RAINBOW_CRAB(CrabForm.RAINBOW_CRAB), FULL_CRAB(CrabForm.FULL_CRAB), GEMSTONE_CRAB(CrabForm.GEMSTONE_CRAB);
 
 		final CrabForm form;
@@ -41,7 +41,7 @@ public interface BecomeCrabConfig extends Config
 		@Override
 		public String toString()
 		{
-			return form == null ? "Off" : form.title;
+			return this == DANCE ? "First crab show" : form == null ? "Off" : form.title;
 		}
 	}
 
@@ -103,7 +103,7 @@ public interface BecomeCrabConfig extends Config
 		return Where.EVERYWHERE;
 	}
 
-	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. Your crab count does not change.", position = 7, section = FORM)
+	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. First crab show plays what happens after your first crab. Your crab count does not change.", position = 7, section = FORM)
 	default TryOn tryOn()
 	{
 		return TryOn.OFF;
@@ -204,7 +204,13 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "importKills", name = "Bring over old counts", description = "Uses your crabs, XP, top 3 finishes and gems from the Gemstone Crab and Gemstone Crab KC plugins when those are higher. Also works after you remove them.", position = 4, section = FUN)
+	@ConfigItem(keyName = "dance", name = "Victory dance", description = "You do the crab dance after each crab that counts. Only on your screen.", position = 4, section = FUN)
+	default boolean dance()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "importKills", name = "Bring over old counts", description = "Uses your crabs, XP, top 3 finishes and gems from the Gemstone Crab and Gemstone Crab KC plugins when those are higher. Also works after you remove them.", position = 5, section = FUN)
 	default boolean importKills()
 	{
 		return true;

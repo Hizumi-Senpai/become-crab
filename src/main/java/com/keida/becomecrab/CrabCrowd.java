@@ -149,6 +149,18 @@ final class CrabCrowd
 		}
 	}
 
+	/** The crab dance, or a happy pinch for those who are a crab. Returns false if they have no time now. */
+	boolean dance(Player player)
+	{
+		Crabby crabby = find(player);
+		if (crabby == null || crabby.look.body == null)
+		{
+			return CrabCostume.dance(player);
+		}
+		cheer(player, true, false);
+		return true;
+	}
+
 	/** The world is loading, so everything drawn in it must go. */
 	void worldChanges()
 	{

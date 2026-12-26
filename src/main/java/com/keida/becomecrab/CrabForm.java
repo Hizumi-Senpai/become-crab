@@ -3,6 +3,7 @@ package com.keida.becomecrab;
 /** The steps from human to crab, by crabs killed. */
 enum CrabForm
 {
+	DANCE(1, "Crab dance", "You dance after every crab."),
 	BABY_CRAB(10, "Baby crab pet", "A little red crab follows you around."),
 	CLAW(50, "Crab claw", "One of your hands is a claw now."),
 	HELMET(100, "Crab helmet", "You grew eyestalks."),

@@ -97,6 +97,10 @@ public class BecomeCrabPlugin extends Plugin
 	private static final String ALL_GEMS = "allGems";
 	private static final String GEMS = "gems_";
 	private static final String BROUGHT_OVER = "broughtOver";
+	private static final String WELCOMED = "welcomed";
+	/** When the victory dance starts after a crab, and how long it waits for you to stand still. */
+	private static final int DANCE_AFTER_TICKS = 2;
+	private static final int DANCE_WAIT_TICKS = 15;
 	/** XP comes in with every hit, so it is only saved this often. */
 	private static final int SAVE_XP_TICKS = 100;
 	private static final String STYLE_KILLS = "kills_";
@@ -160,6 +164,10 @@ public class BecomeCrabPlugin extends Plugin
 	private NPC crab;
 	private NPC shell;
 	private boolean canMine;
+	private final WelcomeShow show = new WelcomeShow();
+	private int danceFrom;
+	/** Until then you may start to dance, or 0. */
+	private int danceUntil;
 	private int shellTick = -SAME_SHELL_TICKS;
 	private boolean xpUnsaved;
 	/** Something to tell you as soon as you are in the game. */
@@ -601,19 +609,21 @@ public class BecomeCrabPlugin extends Plugin
 
 	private void burrowed()
 	{
-		say(Collections.singletonList(CrabTalk.Mood.LEAVING), 0);
+		CrabFight done = fight;
+		boolean counts = done != null && done.countsAsKill();
+		boolean first = counts && configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, WELCOMED) == null;
+		say(Collections.singletonList(first ? CrabTalk.Mood.WELCOME : CrabTalk.Mood.LEAVING), 0);
 		notifier.notify(config.burrowed(), "The Gemstone Crab has burrowed!");
 		burrowTick = client.getTickCount();
 		wayOutUntil = burrowTick + WAY_OUT_TICKS;
 		canMine = false;
 		saveXp();
-		CrabFight done = fight;
 		if (done != null && done.started())
 		{
 			lastScore = BecomeCrabScore.of(done, client.getTickCount());
 		}
 		fight = null;
-		if (done == null || !done.countsAsKill())
+		if (!counts)
 		{
 			showRecords();
 			return;
@@ -630,14 +640,62 @@ public class BecomeCrabPlugin extends Plugin
 		if (config.summary())
 		{
 			chat(String.format("Crab %,d: %,d damage, %s of the crab, %.1f DPS%s", records.kills, run.damage,
-				FightBox.percent(run.share), run.dps, place == 1 && records.board().size() > 1 ? ". New best!" : "."));
+				FightBox.percent(run.share), run.dps, place == 1 && records.board().size() > 1 ? ". New best!" : ".") + (first ? "" : toGo()));
 		}
 		CrabForm form = CrabForm.reachedAt(records.kills);
 		if (form != null)
 		{
 			chat("New crab form: " + form.title + "! " + form.story);
 		}
+		if (first)
+		{
+			save(WELCOMED, true);
+			show.start();
+		}
+		else
+		{
+			danceSoon();
+		}
 		showRecords();
+	}
+
+	/** Like " 9 more until your baby crab pet.", or nothing when you have it all. */
+	private String toGo()
+	{
+		CrabForm next = CrabForm.next(records.kills);
+		return next == null ? "" : String.format(" %,d more until your %s.", next.kills - records.kills, inSentence(next));
+	}
+
+	private static String inSentence(CrabForm form)
+	{
+		return form == CrabForm.GEMSTONE_CRAB ? form.title + " form" : form.title.toLowerCase();
+	}
+
+	private void danceSoon()
+	{
+		danceFrom = client.getTickCount() + DANCE_AFTER_TICKS;
+		danceUntil = config.dance() ? danceFrom + DANCE_WAIT_TICKS : 0;
+	}
+
+	private void perform(Player me)
+	{
+		boolean over = show.advance();
+		if (show.words() != null)
+		{
+			speak(me, show.words());
+		}
+		if (over)
+		{
+			show.stop();
+			danceSoon();
+			chat("That was a taste of what you can become." + toGo() + " All crab forms are in the side panel.");
+		}
+		int tick = client.getTickCount();
+		if (tick >= danceFrom && tick < danceUntil && crowd.dance(me))
+		{
+			danceUntil = 0;
+		}
+		CrabCostume.stopDance(me);
 	}
 
 	@Subscribe
@@ -674,6 +732,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		ritual();
 		letPlayersSpeak();
+		perform(me);
 		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize(), config.sideways());
 	}
 
@@ -719,6 +778,10 @@ public class BecomeCrabPlugin extends Plugin
 
 	private CrabLook look()
 	{
+		if (show.form() != null)
+		{
+			return CrabLook.at(show.form().kills, config.showPet(), config.showParts(), config.showBody());
+		}
 		if (config.where() == BecomeCrabConfig.Where.AT_THE_CRAB && crab == null && wayOutUntil == 0)
 		{
 			return CrabLook.HUMAN;
@@ -972,6 +1035,20 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			clientThread.invoke(this::load);
 		}
+		else if ("tryOn".equals(event.getKey()))
+		{
+			clientThread.invoke(() ->
+			{
+				if (config.tryOn() == BecomeCrabConfig.TryOn.DANCE)
+				{
+					show.start();
+				}
+				else
+				{
+					show.stop();
+				}
+			});
+		}
 		else if ("everyoneSummons".equals(event.getKey()) && config.everyoneSummons() && config.chants())
 		{
 			clientThread.invoke(this::summon); // Shows right away what it does.
@@ -982,6 +1059,8 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		saveXp();
 		canMine = false;
+		show.stop();
+		danceUntil = 0;
 		crab = null;
 		shell = null;
 		fight = null;
@@ -1189,6 +1268,12 @@ public class BecomeCrabPlugin extends Plugin
 		facts.put(records.kills == 0 ? "first" : "visits", visits(records.kills));
 		facts.put("hit", String.valueOf(hit));
 		facts.put("gp", gp(litter));
+		CrabForm next = CrabForm.next(records.kills);
+		if (records.kills > 0 && next != null)
+		{
+			facts.put("togo", String.format("%,d", next.kills - records.kills));
+			facts.put("next", inSentence(next));
+		}
 		if (records.xp >= MANY_XP)
 		{
 			facts.put("xp", String.format("%,d", records.xp));

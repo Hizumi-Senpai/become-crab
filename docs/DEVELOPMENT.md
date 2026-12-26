@@ -16,6 +16,7 @@
 | `CrabRecords`, `CrabRun`, `CrabStyle` | What is saved per character |
 | `CrabForm`, `CrabLook` | The forms, and which parts show |
 | `CrabCostume` | Claw, helmet and full crab, by changing the player |
+| `WelcomeShow` | The forms you flash through after your first crab |
 | `CrabWalk` | The Gemstone Crab's walk, which the game does not have |
 | `CrabPet`, `BigCrab`, `CrabModels`, `CrabMoves` | Crabs drawn by the plugin: the pets and the Gemstone Crab body. `CrabMoves` resizes each frame after it is posed, never before |
 | `CrabCrowd` | Who gets which form, you and others on the board |
