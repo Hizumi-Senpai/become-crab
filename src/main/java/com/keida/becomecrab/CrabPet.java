@@ -40,7 +40,7 @@ final class CrabPet
 		Model model = null;
 		if (crab == null || kind != wanted || percent != wantedPercent)
 		{
-			model = CrabModels.load(client, wanted, wantedPercent);
+			model = CrabModels.load(client, wanted);
 			if (model == null)
 			{
 				return; // Not loaded yet, try again next tick.
@@ -51,6 +51,7 @@ final class CrabPet
 		if (crab != null && model != null)
 		{
 			crab.setModel(model);
+			move();
 			crab.setRadius(radius());
 		}
 		if (crab == null)
@@ -58,10 +59,9 @@ final class CrabPet
 			crab = client.createRuneLiteObject();
 			crab.setModel(model);
 			crab.setRadius(radius());
-			crab.setShouldLoop(true);
 			goal = new LocalPoint(tile.getX() - TILE, tile.getY(), tile.getWorldView());
 			crab.setLocation(goal, client.getTopLevelWorldView().getPlane());
-			crab.setAnimation(client.loadAnimation(AnimationID.HUNTING_CRAB_READY));
+			move();
 			crab.setActive(true);
 		}
 		else if (!tile.equals(myTile))
@@ -98,7 +98,7 @@ final class CrabPet
 		if (moving != walking)
 		{
 			walking = moving;
-			crab.setAnimation(client.loadAnimation(moving ? AnimationID.HUNTING_CRAB_WALK : AnimationID.HUNTING_CRAB_READY));
+			move();
 		}
 	}
 
@@ -113,6 +113,11 @@ final class CrabPet
 		goal = null;
 		myTile = null;
 		walking = false;
+	}
+
+	private void move()
+	{
+		crab.setAnimationController(new CrabMoves(client, kind, percent, walking ? AnimationID.HUNTING_CRAB_WALK : AnimationID.HUNTING_CRAB_READY));
 	}
 
 	private int radius()

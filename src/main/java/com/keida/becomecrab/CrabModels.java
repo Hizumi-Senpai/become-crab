@@ -3,14 +3,14 @@ package com.keida.becomecrab;
 import net.runelite.api.*;
 import net.runelite.api.gameval.NpcID;
 
-/** Loads the game's own crabs in another size. Client thread only. */
+/** Loads the game's own crabs in full size. {@link CrabMoves} resizes them. Client thread only. */
 final class CrabModels
 {
 	private CrabModels()
 	{
 	}
 
-	private static int npc(CrabForm form)
+	static int npc(CrabForm form)
 	{
 		switch (form)
 		{
@@ -26,7 +26,7 @@ final class CrabModels
 	}
 
 	/** Null while the game is still loading the model. */
-	static Model load(Client client, CrabForm form, int percent)
+	static Model load(Client client, CrabForm form)
 	{
 		NPCComposition crab = client.getNpcDefinition(npc(form));
 		int[] ids = crab == null ? null : crab.getModels();
@@ -51,7 +51,6 @@ final class CrabModels
 		{
 			model.recolor(from[i], to[i]);
 		}
-		int wide = crab.getWidthScale() * percent / 100;
-		return model.scale(wide, crab.getHeightScale() * percent / 100, wide).light();
+		return model.light();
 	}
 }

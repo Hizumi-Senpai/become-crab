@@ -34,7 +34,7 @@ final class BigCrab
 		{
 			return;
 		}
-		Model model = CrabModels.load(client, CrabForm.GEMSTONE_CRAB, wantedPercent);
+		Model model = CrabModels.load(client, CrabForm.GEMSTONE_CRAB);
 		if (model == null)
 		{
 			return;
@@ -44,9 +44,9 @@ final class BigCrab
 		if (isNew)
 		{
 			crab = client.createRuneLiteObject();
-			crab.setAnimationController(new AnimationController(client, AnimationID.CRAB_BOSS_IDLE));
 		}
 		crab.setModel(model);
+		crab.setAnimationController(moves(AnimationID.CRAB_BOSS_IDLE));
 		// Draws the ground under all of the crab first, or it would cover parts of the crab.
 		crab.setRadius(Math.max(Perspective.LOCAL_HALF_TILE_SIZE, REAL_RADIUS * percent / 100));
 		step(player);
@@ -72,13 +72,18 @@ final class BigCrab
 		{
 			return;
 		}
-		AnimationController pinch = new AnimationController(client, AnimationID.CRAB_BOSS_ATTACK);
+		CrabMoves pinch = moves(AnimationID.CRAB_BOSS_ATTACK);
 		pinch.setOnFinished(done ->
 		{
 			done.setAnimation(client.loadAnimation(AnimationID.CRAB_BOSS_IDLE));
 			done.setOnFinished(AnimationController::loop);
 		});
 		crab.setAnimationController(pinch);
+	}
+
+	private CrabMoves moves(int animation)
+	{
+		return new CrabMoves(client, CrabForm.GEMSTONE_CRAB, percent, animation);
 	}
 
 	void leave()

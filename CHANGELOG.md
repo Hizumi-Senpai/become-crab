@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 (test version)
+
+- The small Gemstone Crab and the pets keep their proper shape when they move, and stand on the ground
+
 ## 0.3.3 (test version)
 
 - Summoning ritual: when the crab climbs out, you and the live board raise your arms and chant together, the crab answers, and all hail it

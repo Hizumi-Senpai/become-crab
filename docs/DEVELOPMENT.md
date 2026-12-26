@@ -15,7 +15,7 @@
 | `CrabRecords`, `CrabRun`, `CrabStyle` | What is saved per character |
 | `CrabForm`, `CrabLook` | The forms, and which parts show |
 | `CrabCostume` | Claw, helmet and full crab, by changing the player |
-| `CrabPet`, `BigCrab`, `CrabModels` | Crabs drawn by the plugin: the pets and the Gemstone Crab body |
+| `CrabPet`, `BigCrab`, `CrabModels`, `CrabMoves` | Crabs drawn by the plugin: the pets and the Gemstone Crab body. `CrabMoves` resizes each frame after it is posed, never before |
 | `CrabCrowd` | Who gets which form, you and others on the board |
 | `CrabBoard`, `Crabmate`, `BecomeCrabCard`, `BecomeCrabScore` | The live board and its messages |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
