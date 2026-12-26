@@ -8,9 +8,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * Short talks between you and the crab. They change as you turn into a crab.
- * Each line of crab-chats.txt is one talk: from which to which crab count, and
- * then what the crab (C) and you (Y) say.
+ * Short talks between you and the crabs. They change as you turn into a crab.
+ * Each line of crab-chats.txt is one talk: who it is with, from which to which
+ * crab count, and then what the crab (C) and you (Y) say.
  */
 final class CrabChats
 {
@@ -26,14 +26,25 @@ final class CrabChats
 		}
 	}
 
+	/** Talks with the Gemstone Crab. */
+	static final String BIG = "BIG";
+	/** You did what it asked, and tell it so. */
+	static final String THANKS = "THANKS";
+	/** You bring its greetings to another crab. */
+	static final String HI = "HI";
+	/** What every other crab could say. */
+	private static final String ANY = "ANY";
+
 	static final class Chat
 	{
+		final String who;
 		final int from;
 		final int to;
 		final List<Line> lines = new ArrayList<>();
 
-		Chat(int from, int to)
+		Chat(String who, int from, int to)
 		{
+			this.who = who;
 			this.from = from;
 			this.to = to;
 		}
@@ -53,9 +64,9 @@ final class CrabChats
 			for (String text = reader.readLine(); text != null; text = reader.readLine())
 			{
 				String[] parts = text.split("\\|");
-				String[] range = parts[0].split("-");
-				Chat chat = new Chat(Integer.parseInt(range[0]), range.length < 2 ? Integer.MAX_VALUE : Integer.parseInt(range[1]));
-				for (int i = 1; i < parts.length; i++)
+				String[] range = parts[1].split("-");
+				Chat chat = new Chat(parts[0], Integer.parseInt(range[0]), range.length < 2 ? Integer.MAX_VALUE : Integer.parseInt(range[1]));
+				for (int i = 2; i < parts.length; i++)
 				{
 					chat.lines.add(new Line(parts[i].startsWith("C:"), parts[i].substring(2)));
 				}
@@ -68,13 +79,13 @@ final class CrabChats
 		}
 	}
 
-	/** A talk that fits this many crabs: a new one if there is any, or else the one from longest ago. */
-	List<Line> pick(int kills)
+	/** A talk with this crab that fits your crab count: a new one if there is any, or else the one from longest ago. */
+	List<Line> pick(String who, int kills)
 	{
 		List<Chat> fitting = new ArrayList<>();
 		for (Chat chat : chats)
 		{
-			if (kills >= chat.from && kills <= chat.to)
+			if (kills >= chat.from && kills <= chat.to && fits(chat, who))
 			{
 				fitting.add(chat);
 			}
@@ -95,6 +106,11 @@ final class CrabChats
 		heard.remove(chat);
 		heard.add(chat);
 		return chat.lines;
+	}
+
+	private static boolean fits(Chat chat, String who)
+	{
+		return chat.who.equals(who) || chat.who.equals(ANY) && !who.equals(BIG) && !who.equals(THANKS) && !who.equals(HI);
 	}
 
 	List<Chat> all()

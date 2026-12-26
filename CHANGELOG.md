@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 (test version)
+
+- Other crabs around the world talk about the big one, and hint where to find him. Each kind has its own lines. "Other crabs talk" can be turned off
+- When the Gemstone Crab sends his greetings to a cousin, visit that crab to deliver them, and then tell him about it
+
 ## 0.4.0 (test version)
 
 - The story: after your first crab it pinches you, and with each new form it pinches you again. Every form has a chapter to read in the side panel

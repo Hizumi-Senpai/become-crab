@@ -198,19 +198,25 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "everyoneSummons", name = "Everyone summons", description = "Players without this plugin raise their arms for the crab too. Only on your screen. Turn it on next to the crab to see it right away.", position = 3, section = FUN)
+	@ConfigItem(keyName = "otherCrabs", name = "Other crabs talk", description = "Crabs elsewhere in the world, like Rock Crabs and Sand Crabs, sometimes talk to you about the big one. Only on your screen.", position = 3, section = FUN)
+	default boolean otherCrabs()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "everyoneSummons", name = "Everyone summons", description = "Players without this plugin raise their arms for the crab too. Only on your screen. Turn it on next to the crab to see it right away.", position = 4, section = FUN)
 	default boolean everyoneSummons()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "dance", name = "Victory dance", description = "You do the crab dance when you reach a new form, and every 100 crabs. Only on your screen.", position = 4, section = FUN)
+	@ConfigItem(keyName = "dance", name = "Victory dance", description = "You do the crab dance when you reach a new form, and every 100 crabs. Only on your screen.", position = 5, section = FUN)
 	default boolean dance()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "importKills", name = "Bring over old counts", description = "Uses your crabs, XP, top 3 finishes and gems from the Gemstone Crab and Gemstone Crab KC plugins when those are higher. Also works after you remove them.", position = 5, section = FUN)
+	@ConfigItem(keyName = "importKills", name = "Bring over old counts", description = "Uses your crabs, XP, top 3 finishes and gems from the Gemstone Crab and Gemstone Crab KC plugins when those are higher. Also works after you remove them.", position = 6, section = FUN)
 	default boolean importKills()
 	{
 		return true;

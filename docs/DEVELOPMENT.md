@@ -22,7 +22,8 @@
 | `CrabCrowd` | Who gets which form, you and others on the board |
 | `CrabBoard`, `Crabmate`, `BecomeCrabCard`, `BecomeCrabScore` | The live board and its messages |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
-| `CrabChats`, `crab-chats.txt` | Talks between you and the crab, by crab count |
+| `CrabChats`, `crab-chats.txt` | Talks between you and all crabs, by crab count |
+| `CrabCousins` | The other crabs in the world, and when they talk |
 | `CrabForm` | Also holds the story, one chapter per form |
 | `FightBox`, `BoardBox`, `WayOutOverlay`, `CrabPanel` | What you see |
 
