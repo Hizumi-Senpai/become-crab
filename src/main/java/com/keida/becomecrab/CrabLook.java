@@ -13,9 +13,16 @@ final class CrabLook
 	final boolean helmet;
 	/** The whole crab you turn into, or null. It hides the claw and helmet. */
 	final CrabForm body;
+	final PetColor petColor;
 
 	private CrabLook(CrabForm pet, boolean claw, boolean helmet, CrabForm body)
 	{
+		this(pet, claw, helmet, body, PetColor.NORMAL);
+	}
+
+	private CrabLook(CrabForm pet, boolean claw, boolean helmet, CrabForm body, PetColor petColor)
+	{
+		this.petColor = petColor;
 		this.pet = pet;
 		this.claw = claw;
 		this.helmet = helmet;
@@ -31,6 +38,11 @@ final class CrabLook
 			parts && CrabForm.CLAW.unlockedAt(kills),
 			parts && CrabForm.HELMET.unlockedAt(kills),
 			body);
+	}
+
+	CrabLook with(PetColor color)
+	{
+		return new CrabLook(pet, claw, helmet, body, color);
 	}
 
 	boolean human()

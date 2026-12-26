@@ -83,27 +83,33 @@ public interface BecomeCrabConfig extends Config
 		return 100;
 	}
 
+	@ConfigItem(keyName = "petColor", name = "Pet color", description = "Other colors belong to secrets. Find a secret to use its color.", position = 4, section = FORM)
+	default PetColor petColor()
+	{
+		return PetColor.NORMAL;
+	}
+
 	@Range(min = 15, max = 100)
 	@Units(Units.PERCENT)
-	@ConfigItem(keyName = "gemstoneSize", name = "Gemstone Crab size", description = "How big you are as the Gemstone Crab. 100% is as big as the real one.", position = 4, section = FORM)
+	@ConfigItem(keyName = "gemstoneSize", name = "Gemstone Crab size", description = "How big you are as the Gemstone Crab. 100% is as big as the real one.", position = 5, section = FORM)
 	default int gemstoneSize()
 	{
 		return 35;
 	}
 
-	@ConfigItem(keyName = "sideways", name = "Walk sideways", description = "The Gemstone Crab walks like a real crab. Turn off to walk forwards.", position = 5, section = FORM)
+	@ConfigItem(keyName = "sideways", name = "Walk sideways", description = "The Gemstone Crab walks like a real crab. Turn off to walk forwards.", position = 6, section = FORM)
 	default boolean sideways()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 6, section = FORM)
+	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 7, section = FORM)
 	default Where where()
 	{
 		return Where.EVERYWHERE;
 	}
 
-	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. First crab show plays what happens after your first crab. Your crab count does not change.", position = 7, section = FORM)
+	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. First crab show plays what happens after your first crab. Your crab count does not change.", position = 8, section = FORM)
 	default TryOn tryOn()
 	{
 		return TryOn.OFF;

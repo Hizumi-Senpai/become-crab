@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0 (test version)
+
+- Four secrets to find. Each gives your crab pet a new color
+- Lines for the holidays and for late at night
+
 ## 0.5.0 (test version)
 
 - Other crabs around the world talk about the big one, and hint where to find him. Each kind has its own lines. "Other crabs talk" can be turned off

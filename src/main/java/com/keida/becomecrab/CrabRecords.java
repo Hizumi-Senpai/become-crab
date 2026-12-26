@@ -3,7 +3,9 @@ package com.keida.becomecrab;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Everything saved for one character. */
@@ -20,6 +22,9 @@ final class CrabRecords
 	int shells;
 	int failedShells;
 	int allGems;
+	/** Greetings from the Gemstone Crab that you delivered. */
+	int errands;
+	final Set<CrabSecret> secrets = EnumSet.noneOf(CrabSecret.class);
 	final int[] gems = new int[CrabGem.values().length];
 	/** Crabs by the style you trained, counted by this plugin only. */
 	final int[] styleKills = new int[CrabStyle.values().length];

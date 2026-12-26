@@ -97,9 +97,14 @@ final class CrabCostume
 	}
 
 	/** The game's own crab dance. Returns false while you are busy or walking, so try again later. */
-	static boolean dance(Player player)
+	static boolean dance(Player player, boolean overSwing)
 	{
-		if (player.getAnimation() != NONE || !standing(player))
+		int now = player.getAnimation();
+		if (now == AnimationID.HUMAN_EMOTE_CRABDANCE)
+		{
+			return true;
+		}
+		if (now != NONE && !overSwing || !standing(player))
 		{
 			return false;
 		}

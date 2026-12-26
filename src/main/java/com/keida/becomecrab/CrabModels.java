@@ -26,7 +26,7 @@ final class CrabModels
 	}
 
 	/** Null while the game is still loading the model. */
-	static Model load(Client client, CrabForm form)
+	static Model load(Client client, CrabForm form, PetColor color)
 	{
 		NPCComposition crab = client.getNpcDefinition(npc(form));
 		int[] ids = crab == null ? null : crab.getModels();
@@ -50,6 +50,11 @@ final class CrabModels
 		for (int i = 0; from != null && to != null && i < from.length; i++)
 		{
 			model.recolor(from[i], to[i]);
+		}
+		short[] faces = model.getFaceColors();
+		for (int i = 0; i < faces.length; i++)
+		{
+			faces[i] = color.paint(faces[i]);
 		}
 		return model.light();
 	}

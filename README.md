@@ -1,8 +1,40 @@
+![Become Crab. Fight the Gemstone Crab. Stay too long. Slowly turn into one.](docs/images/banner.png)
+
 # Become Crab
 
-A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into one.
+A RuneLite plugin for the Gemstone Crab in Old School RuneScape. A burrow timer, damage tracking and totals, wrapped in a story about hitting one crab for much too long.
 
-**Early test version.** Not on the Plugin Hub yet.
+**In testing, not on the Plugin Hub yet.** The pictures are drawings, not screenshots.
+
+## The story
+
+You came for the XP. You stayed ten minutes. Then he pinched you.
+
+![Stay ten minutes. I have something for you. Is it gems? It is tradition.](docs/images/talk.png)
+
+> *The crab said it was tradition. It did not say whose. Since then your hand itches, and the sea sounds like someone calling your name.*
+
+From then on you slowly change, and each new form unlocks a chapter in the side panel. The last one tells you who he used to be.
+
+![The eight steps from human to crab, from the pinch at 1 crab to the Gemstone Crab at 10,000](docs/images/forms.png)
+
+## Things he might say
+
+- "I had a name once. It had numbers in it."
+- "They come for the XP. They stay for the pinch."
+- "Nobody is born with gems on their back. Think about it."
+- "Do you come here often? You do. I counted. 137 times."
+- "I left the oven on." *(while burrowing)*
+
+You talk back, too:
+
+> **Crab:** Nice claw.<br>
+> **You:** What claw?<br>
+> **Crab:** Denial. That is the second stage.
+
+And he has family:
+
+![Rock Crab: I am only the practice crab. Sand Crab: You smell like HIM. Show me your hand. Swamp Crab: He got the rainforest. I got the swamp. Frost Crab: My c-cousin said it was a beach.](docs/images/cousins.png)
 
 ## What it does
 
@@ -15,6 +47,7 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Trash talk** from the crab, about your gear, your misses, the top player and the arrows on the ground. Also in your chat box
 - **Talks:** you and the crab chat now and then, and what you say changes as you turn into a crab
 - **Other crabs know him:** Rock Crabs, Sand Crabs and others around the world sometimes talk to you about the big one. When he sends his greetings to a cousin, you can go and deliver them
+- **Secrets:** four of them, with new colors for your crab pet. No spoilers here
 - **Summon the crab:** when it climbs out, you and the others on the live board raise your arms and chant "Crab! Crab! Crab!", and it answers. Players without the plugin raise their arms too. This only shows on your screen and is never really said
 - **Family reunion:** when you or someone on the board is a Gemstone Crab, the big one recognizes its child
 - **Crab forms** as your crab count goes up:

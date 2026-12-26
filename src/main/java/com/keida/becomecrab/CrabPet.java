@@ -17,6 +17,7 @@ final class CrabPet
 	private final Client client;
 	private RuneLiteObject crab;
 	private CrabForm kind;
+	private PetColor color;
 	private int percent;
 	private boolean walking;
 	private LocalPoint myTile;
@@ -28,7 +29,7 @@ final class CrabPet
 	}
 
 	/** Once per game tick: go to the tile you just left. */
-	void follow(Player me, CrabForm wanted, int sizePercent)
+	void follow(Player me, CrabForm wanted, PetColor wantedColor, int sizePercent)
 	{
 		LocalPoint tile = LocalPoint.fromWorld(client, me.getWorldLocation());
 		if (wanted == null || tile == null || !me.getWorldView().isTopLevel())
@@ -38,14 +39,15 @@ final class CrabPet
 		}
 		int wantedPercent = size(wanted) * sizePercent / 100;
 		Model model = null;
-		if (crab == null || kind != wanted || percent != wantedPercent)
+		if (crab == null || kind != wanted || color != wantedColor || percent != wantedPercent)
 		{
-			model = CrabModels.load(client, wanted);
+			model = CrabModels.load(client, wanted, wantedColor);
 			if (model == null)
 			{
 				return; // Not loaded yet, try again next tick.
 			}
 			kind = wanted;
+			color = wantedColor;
 			percent = wantedPercent;
 		}
 		if (crab != null && model != null)

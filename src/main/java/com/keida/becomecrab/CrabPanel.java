@@ -34,6 +34,7 @@ class CrabPanel extends PluginPanel
 		final int failedShells;
 		final int allGems;
 		final int[] gems;
+		final Set<CrabSecret> secrets;
 		final List<CrabRun> board;
 		final Map<Integer, String> names = new HashMap<>();
 
@@ -49,6 +50,7 @@ class CrabPanel extends PluginPanel
 			failedShells = records.failedShells;
 			allGems = records.allGems;
 			gems = records.gems.clone();
+			secrets = records.secrets.isEmpty() ? EnumSet.noneOf(CrabSecret.class) : EnumSet.copyOf(records.secrets);
 			board = new ArrayList<>(records.board());
 			for (CrabRun run : board)
 			{
@@ -247,6 +249,10 @@ class CrabPanel extends PluginPanel
 			}
 		}
 		addGems(view);
+		if (view.kills > 0)
+		{
+			addSecrets(view);
+		}
 		mine.add(Box.createVerticalStrut(12));
 		mine.add(text("Best crabs by DPS", GOLD, true));
 		mine.add(Box.createVerticalStrut(4));
@@ -271,6 +277,18 @@ class CrabPanel extends PluginPanel
 		card.add(text(wide(form.story + "<br><br>" + form.lore), SOFT, false));
 		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
 		return card;
+	}
+
+	private void addSecrets(View view)
+	{
+		mine.add(Box.createVerticalStrut(12));
+		mine.add(text("Secrets", GOLD, true));
+		mine.add(Box.createVerticalStrut(4));
+		for (CrabSecret secret : CrabSecret.values())
+		{
+			boolean known = view.secrets.contains(secret);
+			mine.add(known ? row(secret.title, secret.color.title, DONE) : row(secret.hint, "", SOFT));
+		}
 	}
 
 	private void addGems(View view)

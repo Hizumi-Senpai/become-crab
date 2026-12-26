@@ -2,6 +2,9 @@ package com.keida.becomecrab;
 
 import com.google.inject.Provides;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.Month;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -11,6 +14,7 @@ import net.runelite.api.*;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.Notifier;
@@ -98,6 +102,12 @@ public class BecomeCrabPlugin extends Plugin
 	/** The family that still has to hear the greetings, or DELIVERED. */
 	private static final String GREETING = "greeting";
 	private static final String DELIVERED = "DELIVERED";
+	private static final String ERRANDS = "errands";
+	private static final String SECRET = "secret_";
+	private static final int ERRANDS_FOR_SECRET = 3;
+	/** Nobody else really hit it, if this much of the damage was yours. */
+	private static final double ALONE_SHARE = 0.99;
+	private static final int RAVE_TICKS = 12;
 	private static final int LOOK_FOR_CRABS_TICKS = 5;
 	/** When the victory dance starts after a crab, and how long it waits for you to stand still. */
 	private static final int DANCE_AFTER_TICKS = 2;
@@ -179,6 +189,9 @@ public class BecomeCrabPlugin extends Plugin
 	private int danceFrom;
 	/** Until then you may start to dance, or 0. */
 	private int danceUntil;
+	/** True when the dance came from this plugin and not from you. */
+	private boolean ourDance;
+	private int raveUntil;
 	private int shellTick = -SAME_SHELL_TICKS;
 	private boolean xpUnsaved;
 	/** Something to tell you as soon as you are in the game. */
@@ -442,6 +455,11 @@ public class BecomeCrabPlugin extends Plugin
 		if (CrabChats.THANKS.equals(who))
 		{
 			configManager.unsetRSProfileConfiguration(BecomeCrabConfig.GROUP, GREETING);
+			save(ERRANDS, ++records.errands);
+			if (records.errands >= ERRANDS_FOR_SECRET)
+			{
+				found(CrabSecret.MESSENGER);
+			}
 		}
 		else if (CrabChats.HI.equals(who))
 		{
@@ -451,6 +469,48 @@ public class BecomeCrabPlugin extends Plugin
 		chat.clear();
 		chat.addAll(chats.pick(who, records.kills));
 		chatTick = client.getTickCount();
+	}
+
+	/** You found something nobody told you about. */
+	private void found(CrabSecret secret)
+	{
+		if (!records.secrets.add(secret))
+		{
+			return;
+		}
+		save(SECRET + secret.name(), true);
+		configManager.setConfiguration(BecomeCrabConfig.GROUP, "petColor", secret.color);
+		chat("Crab secret found: " + secret.title + "! New color for your crab pet: " + secret.color.title.toLowerCase()
+			+ ". You can change it under Pet color in the settings.");
+		showRecords();
+	}
+
+	/** You did the real crab dance for him, so everyone joins in. */
+	private void rave()
+	{
+		if (crab == null || client.getTickCount() < raveUntil)
+		{
+			return;
+		}
+		raveUntil = client.getTickCount() + RAVE_TICKS;
+		say(Collections.singletonList(CrabTalk.Mood.RAVE), 0);
+		found(CrabSecret.DANCE);
+	}
+
+	private void raveOn(Player me)
+	{
+		if (crab == null || client.getTickCount() >= raveUntil)
+		{
+			return;
+		}
+		for (Player player : summoners())
+		{
+			if (player != me)
+			{
+				crowd.dance(player, true);
+				CrabCostume.stopDance(player);
+			}
+		}
 	}
 
 	private boolean delivered()
@@ -589,6 +649,12 @@ public class BecomeCrabPlugin extends Plugin
 				chatsLeft--;
 				startChat(crab, delivered() ? CrabChats.THANKS : CrabChats.BIG);
 				talk.hush(chatTick + chat.size() * CHAT_LINE_TICKS + AFTER_CHAT_TICKS);
+				return;
+			}
+			if (!special && random.nextInt(CHAT_CHANCE) == 0 && Arrays.stream(worn()).anyMatch(id -> id == ItemID.HUNDRED_PIRATE_CRAB_SHELL_HELM)
+				&& say(Collections.singletonList(CrabTalk.Mood.GARY), 0))
+			{
+				found(CrabSecret.UNCLE_GARY);
 				return;
 			}
 			say(record ? Collections.singletonList(CrabTalk.Mood.RECORD) : hit.getAmount() == 0 ? Collections.singletonList(CrabTalk.Mood.MISS)
@@ -744,6 +810,10 @@ public class BecomeCrabPlugin extends Plugin
 			style, client.getRealSkillLevel(style.skill()), done.gear());
 		int place = records.add(run);
 		save(BOARD, records.saveBoard());
+		if (run.share >= ALONE_SHARE)
+		{
+			found(CrabSecret.ALONE);
+		}
 		if (config.summary())
 		{
 			chat(String.format("Crab %,d: %,d damage, %s of the crab, %.1f DPS%s", records.kills, run.damage,
@@ -813,9 +883,17 @@ public class BecomeCrabPlugin extends Plugin
 			chat("That was a taste of what you can become." + toGo() + " Every form and its story is in the side panel.");
 		}
 		int tick = client.getTickCount();
-		if (tick >= danceFrom && tick < danceUntil && crowd.dance(me))
+		if (tick >= danceFrom && tick < danceUntil)
 		{
-			danceUntil = 0;
+			ourDance = true;
+			if (crowd.dance(me, false))
+			{
+				danceUntil = 0;
+			}
+			else
+			{
+				ourDance = false;
+			}
 		}
 		CrabCostume.stopDance(me);
 	}
@@ -857,6 +935,7 @@ public class BecomeCrabPlugin extends Plugin
 		meetCousins(me);
 		chatOn(me);
 		perform(me);
+		raveOn(me);
 		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize(), config.sideways());
 	}
 
@@ -911,7 +990,14 @@ public class BecomeCrabPlugin extends Plugin
 			return CrabLook.HUMAN;
 		}
 		CrabForm trying = config.tryOn().form;
-		return CrabLook.at(trying == null ? records.kills : trying.kills, config.showPet(), config.showParts(), config.showBody());
+		return CrabLook.at(trying == null ? records.kills : trying.kills, config.showPet(), config.showParts(), config.showBody()).with(petColor());
+	}
+
+	/** The color you chose, if you found its secret. */
+	private PetColor petColor()
+	{
+		PetColor color = config.petColor();
+		return color.secret() == null || records.secrets.contains(color.secret()) ? color : PetColor.NORMAL;
 	}
 
 	/** Who looks like what: you, and the others on the board. */
@@ -946,6 +1032,16 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		if (event.getActor() instanceof Player)
 		{
+			if (event.getActor() == client.getLocalPlayer())
+			{
+				int now = event.getActor().getAnimation();
+				boolean dance = now == AnimationID.HUMAN_EMOTE_CRABDANCE || now == AnimationID.HUMAN_EMOTE_CRABDANCE_LOOP;
+				if (dance && !ourDance)
+				{
+					rave();
+				}
+				ourDance &= dance;
+			}
 			crowd.onAnimation((Player) event.getActor());
 		}
 		else if (crab != null && event.getActor() == crab && crab.getAnimation() == AnimationID.CRAB_BOSS_SPAWN)
@@ -1186,6 +1282,7 @@ public class BecomeCrabPlugin extends Plugin
 		canMine = false;
 		show.stop();
 		danceUntil = 0;
+		raveUntil = 0;
 		crab = null;
 		shell = null;
 		fight = null;
@@ -1241,6 +1338,14 @@ public class BecomeCrabPlugin extends Plugin
 		for (CrabGem gem : CrabGem.values())
 		{
 			loaded.gems[gem.ordinal()] = (int) saved(BecomeCrabConfig.GROUP, GEMS + gem.key);
+		}
+		loaded.errands = (int) saved(BecomeCrabConfig.GROUP, ERRANDS);
+		for (CrabSecret secret : CrabSecret.values())
+		{
+			if (configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, SECRET + secret.name()) != null)
+			{
+				loaded.secrets.add(secret);
+			}
 		}
 		loaded.loadBoard(configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, BOARD));
 		// Only here, never after a kill, or one crab could count twice.
@@ -1337,6 +1442,16 @@ public class BecomeCrabPlugin extends Plugin
 			moods.add(CrabTalk.Mood.RICH);
 			moods.add(CrabTalk.Mood.RICH);
 		}
+		int hour = LocalTime.now().getHour();
+		if (hour >= 2 && hour < 5)
+		{
+			moods.add(CrabTalk.Mood.NIGHT);
+		}
+		LocalDate today = LocalDate.now();
+		if (today.getMonth() == Month.DECEMBER && today.getDayOfMonth() >= 20)
+		{
+			moods.add(CrabTalk.Mood.CRABMAS);
+		}
 		if (crowd.gemstoneCrab(client.getLocalPlayer()) != null)
 		{
 			moods.add(CrabTalk.Mood.SON);
@@ -1401,6 +1516,7 @@ public class BecomeCrabPlugin extends Plugin
 			facts.put("togo", String.format("%,d", next.kills - records.kills));
 			facts.put("next", inSentence(next));
 		}
+		facts.put("time", LocalTime.now().format(DateTimeFormatter.ofPattern("H:mm")));
 		if (records.xp >= MANY_XP)
 		{
 			facts.put("xp", String.format("%,d", records.xp));

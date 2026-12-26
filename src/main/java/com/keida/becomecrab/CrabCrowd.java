@@ -77,7 +77,7 @@ final class CrabCrowd
 				crabby.player = player;
 				crabby.look = look;
 				crabby.costume.wear(player, look);
-				crabby.pet.follow(player, look.pet, petPercent);
+				crabby.pet.follow(player, look.pet, look.petColor, petPercent);
 				if (look.body == CrabForm.GEMSTONE_CRAB)
 				{
 					crabby.big.show(player, bigPercent, sideways);
@@ -150,14 +150,14 @@ final class CrabCrowd
 	}
 
 	/** The crab dance, or a happy pinch for those who are a crab. Returns false if they have no time now. */
-	boolean dance(Player player)
+	boolean dance(Player player, boolean overSwing)
 	{
 		Crabby crabby = find(player);
 		if (crabby == null || crabby.look.body == null)
 		{
-			return CrabCostume.dance(player);
+			return CrabCostume.dance(player, overSwing);
 		}
-		cheer(player, true, false);
+		cheer(player, !overSwing, overSwing);
 		return true;
 	}
 

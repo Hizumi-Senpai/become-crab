@@ -23,6 +23,7 @@
 | `CrabBoard`, `Crabmate`, `BecomeCrabCard`, `BecomeCrabScore` | The live board and its messages |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
 | `CrabChats`, `crab-chats.txt` | Talks between you and all crabs, by crab count |
+| `CrabSecret`, `PetColor` | Easter eggs and the pet colors they unlock |
 | `CrabCousins` | The other crabs in the world, and when they talk |
 | `CrabForm` | Also holds the story, one chapter per form |
 | `FightBox`, `BoardBox`, `WayOutOverlay`, `CrabPanel` | What you see |
@@ -37,3 +38,5 @@
 - The live board between real players. So far it was tested with simulated clients
 - Whether every hit is seen in a big crowd, which the damage share depends on
 - The full crab uses a RuneLite call marked for developer tools. NPC Morph on the Plugin Hub uses it too, but a reviewer could still object.
+
+The pictures in `docs/images` are original pixel art, not game files.
