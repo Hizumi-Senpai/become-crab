@@ -287,7 +287,7 @@ class CrabPanel extends PluginPanel
 		for (CrabSecret secret : CrabSecret.values())
 		{
 			boolean known = view.secrets.contains(secret);
-			mine.add(known ? row(secret.title, secret.color.title, DONE) : row(secret.hint, "", SOFT));
+			mine.add(known ? row(secret.title, secret.color.title, DONE) : row(wide(secret.hint), "", SOFT));
 		}
 	}
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1 (test version)
+
+- Walking away and coming back to the same crab no longer starts your damage and the count over
+- "First crab show" no longer hides your own form afterwards
+- Turning off talking back now silences all of your own lines
+- Crabs and gems are recognized in every system language
+- The first XP drop counts when you turn the plugin on during a fight
+
 ## 0.6.0 (test version)
 
 - Four secrets to find. Each gives your crab pet a new color

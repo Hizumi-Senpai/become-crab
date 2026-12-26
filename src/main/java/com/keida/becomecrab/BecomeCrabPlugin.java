@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.*;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.*;
 import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.InventoryID;
@@ -183,6 +184,7 @@ public class BecomeCrabPlugin extends Plugin
 	private NavigationButton button;
 
 	private NPC crab;
+	private WorldPoint crabSpot;
 	private NPC shell;
 	private boolean canMine;
 	private final WelcomeShow show = new WelcomeShow();
@@ -249,6 +251,10 @@ public class BecomeCrabPlugin extends Plugin
 			load();
 			if (client.getGameState() == GameState.LOGGED_IN)
 			{
+				for (Skill skill : Skill.values())
+				{
+					lastXp.put(skill, client.getSkillExperience(skill));
+				}
 				for (NPC npc : client.getTopLevelWorldView().npcs())
 				{
 					arrived(npc);
@@ -264,12 +270,13 @@ public class BecomeCrabPlugin extends Plugin
 		overlayManager.remove(wayOut);
 		overlayManager.remove(boardBox);
 		toolbar.removeNavigation(button);
+		CrabCrowd old = crowd;
 		clientThread.invoke(() ->
 		{
 			leaveBoard();
 			messages.unregisterMessage(BecomeCrabCard.class);
 			messages.unregisterMessage(BecomeCrabScore.class);
-			crowd.clear();
+			old.clear();
 			drawing.unregister(hider);
 			forgetPlace();
 		});
@@ -287,14 +294,20 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		if (npc.getId() == NpcID.GEMSTONE_CRAB)
 		{
+			int tick = client.getTickCount();
 			crab = npc;
-			fight = new CrabFight(client.getTickCount());
 			clock.restart();
-			warned = false;
-			risen = false;
-			metSon = false;
 			chat.clear();
-			chatsLeft = CHATS_PER_CRAB;
+			// You may have walked away and come back to the same crab. It never burrows to the spot it left.
+			if (fight == null || !fight.canStillBe(tick) || !npc.getWorldLocation().equals(crabSpot))
+			{
+				fight = new CrabFight(tick);
+				warned = false;
+				risen = false;
+				metSon = false;
+				chatsLeft = CHATS_PER_CRAB;
+			}
+			crabSpot = npc.getWorldLocation();
 			talk.hush(client.getTickCount() + 20);
 			if (npc.getAnimation() == AnimationID.CRAB_BOSS_SPAWN || client.getTickCount() - burrowTick < FRESH_TICKS)
 			{
@@ -480,7 +493,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		save(SECRET + secret.name(), true);
 		configManager.setConfiguration(BecomeCrabConfig.GROUP, "petColor", secret.color);
-		chat("Crab secret found: " + secret.title + "! New color for your crab pet: " + secret.color.title.toLowerCase()
+		chat("Crab secret found: " + secret.title + "! New color for your crab pet: " + secret.color.title.toLowerCase(Locale.ENGLISH)
 			+ ". You can change it under Pet color in the settings.");
 		showRecords();
 	}
@@ -522,7 +535,7 @@ public class BecomeCrabPlugin extends Plugin
 	private void meetCousins(Player me)
 	{
 		int tick = client.getTickCount();
-		if (!config.otherCrabs() || crab != null || wayOutUntil > 0 || !chat.isEmpty() || tick % LOOK_FOR_CRABS_TICKS != 0)
+		if (!config.otherCrabs() || !config.chants() || crab != null || wayOutUntil > 0 || !chat.isEmpty() || tick % LOOK_FOR_CRABS_TICKS != 0)
 		{
 			return;
 		}
@@ -830,7 +843,10 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		else if (form != null)
 		{
-			speakers.add(new Speaker(client.getLocalPlayer(), CrabTalk.Mood.OUCH, client.getTickCount() + ANSWER_TICKS));
+			if (config.chants())
+			{
+				speakers.add(new Speaker(client.getLocalPlayer(), CrabTalk.Mood.OUCH, client.getTickCount() + ANSWER_TICKS));
+			}
 			danceSoon();
 		}
 		else if (records.kills % DANCE_EVERY == 0)
@@ -856,7 +872,7 @@ public class BecomeCrabPlugin extends Plugin
 
 	private static String inSentence(CrabForm form)
 	{
-		return form == CrabForm.GEMSTONE_CRAB ? form.title + " form" : form.title.toLowerCase();
+		return form == CrabForm.GEMSTONE_CRAB ? form.title + " form" : form.title.toLowerCase(Locale.ENGLISH);
 	}
 
 	private void danceSoon()
@@ -868,7 +884,7 @@ public class BecomeCrabPlugin extends Plugin
 	private void perform(Player me)
 	{
 		boolean over = show.advance();
-		if (show.words() != null)
+		if (show.words() != null && config.chants())
 		{
 			speak(me, show.words());
 		}
@@ -989,7 +1005,7 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			return CrabLook.HUMAN;
 		}
-		CrabForm trying = config.tryOn().form;
+		CrabForm trying = config.tryOn().look();
 		return CrabLook.at(trying == null ? records.kills : trying.kills, config.showPet(), config.showParts(), config.showBody()).with(petColor());
 	}
 

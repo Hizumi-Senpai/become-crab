@@ -70,7 +70,7 @@ final class CrabCrowd
 		{
 			String name = player == null ? "" : Names.clean(player.getName());
 			CrabLook look = looks.get(name);
-			if (look != null && !look.human())
+			if (look != null && !look.human() && !name.isEmpty())
 			{
 				here.put(name, player);
 				Crabby crabby = crowd.computeIfAbsent(name, n -> new Crabby(client));

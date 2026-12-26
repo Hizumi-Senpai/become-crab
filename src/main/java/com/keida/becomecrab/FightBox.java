@@ -35,7 +35,7 @@ class FightBox extends OverlayPanel
 		{
 			return null;
 		}
-		CrabForm trying = config.tryOn().form;
+		CrabForm trying = config.tryOn().look();
 		panelComponent.getChildren().add(TitleComponent.builder()
 			.text(trying == null ? "Become Crab" : "Trying: " + trying.title).color(GOLD).build());
 		int seconds = plugin.clock().secondsLeft();
