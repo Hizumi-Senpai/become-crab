@@ -31,6 +31,14 @@ BIG_HIT|Okay, that one I felt.
 BIG_HIT|Hey! Watch the shell!
 BIG_HIT|Who taught you that?
 BIG_HIT|Fine. That was a proper pinch.
+LEAVING|Ahh! I perish!
+LEAVING|Ahh, I perish! Just kidding. Next mine.
+LEAVING|Tell my gems... I loved them...
+LEAVING|Is this the end? No. It is a hole.
+LEAVING|Say hi to {relatives} for me!
+LEAVING|If you see {relatives}, tell them I won.
+LEAVING|Give my love to {relatives}.
+LEAVING|Look after {son} for me!
 LEAVING|Bored now. Bye!
 LEAVING|Catch me if you can, slowpoke.
 LEAVING|Clean up my shell, would you?

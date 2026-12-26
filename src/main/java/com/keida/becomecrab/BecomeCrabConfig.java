@@ -198,7 +198,13 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "importKills", name = "Use Gemstone Crab count", description = "If the Gemstone Crab plugin counted more crabs than this one, use its number.", position = 3, section = FUN)
+	@ConfigItem(keyName = "everyoneSummons", name = "Everyone summons", description = "Players without this plugin raise their arms for the crab too. Only on your screen.", position = 3, section = FUN)
+	default boolean everyoneSummons()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "importKills", name = "Use Gemstone Crab count", description = "If the Gemstone Crab plugin counted more crabs than this one, use its number.", position = 4, section = FUN)
 	default boolean importKills()
 	{
 		return true;

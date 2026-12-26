@@ -11,7 +11,7 @@ public class CrabTalkTest
 	static
 	{
 		for (String[] fact : new String[][]{{"name", "Crab Lord"}, {"weapon", "Abyssal whip"}, {"style", "Strength"}, {"level", "85"}, {"left", "14"},
-			{"players", "21"}, {"kills", "1,234"}, {"hit", "55"}, {"top", "Zezima"}, {"winner", "Iron Pinch"}, {"gp", "12.3m gp"}, {"son", "Twelve Chars"}, {"visits", "1,234 times"}, {"first", "First time"}, {"summoners", "12"}})
+			{"players", "21"}, {"kills", "1,234"}, {"hit", "55"}, {"top", "Zezima"}, {"winner", "Iron Pinch"}, {"gp", "12.3m gp"}, {"son", "Twelve Chars"}, {"visits", "1,234 times"}, {"first", "First time"}, {"summoners", "12"}, {"relatives", "the Giant Rock Crab"}})
 		{
 			FACTS.put(fact[0], fact[1]);
 		}

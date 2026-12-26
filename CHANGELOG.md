@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 (test version)
+
+- Everyone near the crab raises their arms in the summoning, also players without the plugin. "Everyone summons" can be turned off
+- New last words, and greetings to other crabs
+- The Gemstone Crab's walk fits its real legs, and its gems and claws stay still
+
 ## 0.3.5 (test version)
 
 - The Gemstone Crab really walks instead of sliding, sideways like a crab should. "Walk sideways" can be turned off

@@ -5,8 +5,8 @@ import org.junit.Test;
 
 public class CrabWalkTest
 {
-	/** Four feet at the sides, a top, a gem hanging low at the front and the middle of the belly. */
-	private static final float[][] CRAB = {{100, 0, 20}, {90, 0, -50}, {-100, 0, 20}, {-90, 0, -50}, {0, -120, 0}, {0, -10, -90}, {5, -5, 0}};
+	/** Four feet at the sides, a top, a gem hanging low behind, a claw in front and the middle of the belly. */
+	private static final float[][] CRAB = {{100, 0, 25}, {100, 0, -12}, {-100, 0, 25}, {-100, 0, -12}, {0, -120, 0}, {40, -10, 90}, {60, -5, -80}, {5, -5, 0}};
 	private static final int FEET = 4;
 
 	private static float[][] bent(CrabWalk walk)
@@ -36,7 +36,7 @@ public class CrabWalkTest
 	{
 		CrabWalk walk = new CrabWalk();
 		walk.moved(0, 0, 0);
-		assertArrayEquals(new float[]{100, 90, -100, -90, 0, 0, 5}, bent(walk)[0], 0);
+		assertArrayEquals(new float[]{100, 100, -100, -100, 0, 40, 60, 5}, bent(walk)[0], 0);
 		for (int i = 0; i < 50; i++)
 		{
 			walk.moved(5, 0, 512);
@@ -45,7 +45,7 @@ public class CrabWalkTest
 		{
 			walk.moved(0, 0, 512);
 		}
-		assertArrayEquals("all feet back", new float[]{20, -50, 20, -50, 0, -90, 0}, bent(walk)[2], 0);
+		assertArrayEquals("all feet back", new float[]{25, -12, 25, -12, 0, 90, -80, 0}, bent(walk)[2], 0);
 	}
 
 	@Test
@@ -102,7 +102,7 @@ public class CrabWalkTest
 			for (int point = 0; point < CRAB.length; point++)
 			{
 				double far = Math.hypot(Math.hypot(now[0][point] - CRAB[point][0], now[1][point] - CRAB[point][1]), now[2][point] - CRAB[point][2]);
-				assertTrue("moved " + far, far < (point < FEET ? 24 : 8));
+				assertTrue("moved " + far, far < (point < FEET ? 24 : 7));
 			}
 		}
 	}
@@ -112,6 +112,6 @@ public class CrabWalkTest
 	{
 		CrabWalk walk = new CrabWalk();
 		walk.moved(5_000, 0, 0);
-		assertArrayEquals(new float[]{0, 0, 0, 0, -120, -10, -5}, bent(walk)[1], 0);
+		assertArrayEquals(new float[]{0, 0, 0, 0, -120, -10, -5, -5}, bent(walk)[1], 0);
 	}
 }

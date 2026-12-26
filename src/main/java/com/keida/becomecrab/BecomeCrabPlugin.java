@@ -62,10 +62,14 @@ public class BecomeCrabPlugin extends Plugin
 	private static final int LITTER_GP = 10_000;
 	/** A crab this soon after the last one has only just climbed out. */
 	private static final int FRESH_TICKS = 60;
+	/** Who the crab sends its greetings to. */
+	private static final String[] RELATIVES = {"the Rock Crabs", "the Sand Crabs", "the King Sand Crab", "the Ammonite Crabs", "the Swamp Crabs", "the Frost Crabs",
+		"the Giant Rock Crab"};
 	/** What all chant while the crab climbs out, two ticks apart. */
 	private static final String[] SUMMONS = {"Crab!", "Crab! Crab!", "CRAB! CRAB! CRAB!"};
 	/** How long the arms stay up. */
 	private static final int CHEER_TICKS = 4;
+	private static final int SUMMON_DISTANCE = 16 * Perspective.LOCAL_TILE_SIZE;
 	private static final int REPLY_BEAT = 8;
 	private static final int HAIL_BEAT = 11;
 	private static final int CHANT_TICKS = 5;
@@ -272,10 +276,10 @@ public class BecomeCrabPlugin extends Plugin
 			for (Player player : faithful())
 			{
 				speak(player, SUMMONS[beat / 2]);
-				if (beat % CHEER_TICKS == 1)
-				{
-					crowd.cheer(player);
-				}
+			}
+			if (beat % CHEER_TICKS == 1)
+			{
+				summoners().forEach(crowd::cheer);
 			}
 		}
 		else if (beat == REPLY_BEAT)
@@ -292,7 +296,24 @@ public class BecomeCrabPlugin extends Plugin
 		}
 	}
 
-	/** You and everyone here who is on the live board. */
+	/** Everyone who raises their arms: the faithful, and all others near the crab unless you turned that off. */
+	private Collection<Player> summoners()
+	{
+		Set<Player> summoners = new LinkedHashSet<>(faithful());
+		if (config.everyoneSummons() && crab != null)
+		{
+			for (Player player : client.getTopLevelWorldView().players())
+			{
+				if (player.getLocalLocation().distanceTo(crab.getLocalLocation()) <= SUMMON_DISTANCE)
+				{
+					summoners.add(player);
+				}
+			}
+		}
+		return summoners;
+	}
+
+	/** You and everyone here who is on the live board. Only they get words above their heads. */
 	private List<Player> faithful()
 	{
 		Set<String> names = new HashSet<>();
@@ -1008,12 +1029,13 @@ public class BecomeCrabPlugin extends Plugin
 		facts.put(records.kills == 0 ? "first" : "visits", visits(records.kills));
 		facts.put("hit", String.valueOf(hit));
 		facts.put("gp", gp(litter));
+		facts.put("relatives", RELATIVES[random.nextInt(RELATIVES.length)]);
 		Player son = crowd.gemstoneCrab(client.getLocalPlayer());
 		if (son != null && son.getName() != null)
 		{
 			facts.put("son", Crabmate.cleanName(son.getName()));
 		}
-		int summoners = faithful().size();
+		int summoners = summoners().size();
 		if (summoners > 1)
 		{
 			facts.put("summoners", String.valueOf(summoners));

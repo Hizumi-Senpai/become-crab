@@ -28,7 +28,6 @@
 - As a Gemstone Crab your real body is hidden, so others on the board who reach 10,000 crabs cannot be clicked on your screen
 - Whether the crab's climbing animation is seen when you wait at the next spot, which starts the summoning
 - The Gemstone Crab's walk on the real model. It was drawn with a stand-in crab, and guesses that the legs are at the sides
-- Whether the raised arms look right in the game, and stop when you attack
 - Which dropped items of other players the game shows you, which the ground value depends on
 - The live board between real players. So far it was tested with simulated clients
 - Whether every hit is seen in a big crowd, which the damage share depends on

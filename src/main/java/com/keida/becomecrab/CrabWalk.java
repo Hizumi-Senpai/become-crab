@@ -15,7 +15,7 @@ final class CrabWalk
 	private static final float LEAN = 0.05f;
 	private static final float STRETCH = 0.025f;
 	/** Legs are about this far apart, seen from the middle of the crab. */
-	private static final double LEG_ANGLE = Math.toRadians(40);
+	private static final double LEG_ANGLE = Math.toRadians(19);
 	/** Steps faster than this would only flicker. */
 	private static final float MOST_PER_FRAME = 0.14f;
 	private static final float START_AND_STOP = 0.12f;
@@ -45,7 +45,7 @@ final class CrabWalk
 		}
 	}
 
-	/** Moves the points of a posed crab. Up is negative, the legs are left and right, and the front is full of gems. */
+	/** Moves the points of a posed crab. Up is negative, the legs are left and right, the claws in front and the gems behind. */
 	void bend(float[] x, float[] y, float[] z, int points)
 	{
 		float wide = 1;
@@ -67,7 +67,7 @@ final class CrabWalk
 			float height = Math.max(0, -y[i]) / tall;
 			double out = Math.hypot(x[i], z[i]);
 			float leg = strength * (1 - ramp(height, 0.1f, 0.5f)) * ramp((float) out / wide, 0.35f, 0.7f)
-				* ramp(out == 0 ? 0 : (float) (Math.abs(x[i]) / out), z[i] < 0 ? 0.65f : 0.35f, z[i] < 0 ? 0.85f : 0.7f);
+				* ramp(out == 0 ? 0 : (float) (Math.abs(x[i]) / out), z[i] < 0 ? 0.8f : 0.7f, z[i] < 0 ? 0.92f : 0.88f);
 			double which = Math.atan2(z[i], Math.abs(x[i])) / (2 * LEG_ANGLE) + (x[i] < 0 ? 0.5 : 0);
 			x[i] -= y[i] * lean;
 			y[i] *= stretch;
