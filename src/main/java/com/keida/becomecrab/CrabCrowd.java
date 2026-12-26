@@ -68,7 +68,7 @@ final class CrabCrowd
 		Map<String, Player> here = new HashMap<>();
 		for (Player player : players)
 		{
-			String name = player == null ? "" : Crabmate.cleanName(player.getName());
+			String name = player == null ? "" : Names.clean(player.getName());
 			CrabLook look = looks.get(name);
 			if (look != null && !look.human())
 			{

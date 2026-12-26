@@ -27,7 +27,7 @@ final class Crabmate
 
 	void read(BecomeCrabCard card, int itemCount)
 	{
-		name = cleanName(card.name);
+		name = Names.clean(card.name);
 		kills = within(card.kills, 1_000_000);
 		look = CrabLook.fromCode(card.look);
 		style = CrabStyle.values()[within(card.style, CrabStyle.values().length - 1)];
@@ -57,13 +57,6 @@ final class Crabmate
 		copy.share = share;
 		copy.biggestHit = biggestHit;
 		return copy;
-	}
-
-	/** Player names have up to 12 letters, digits, spaces, dashes or underscores. */
-	static String cleanName(String name)
-	{
-		String clean = name == null ? "" : name.replace('\u00A0', ' ').replaceAll("[^A-Za-z0-9 _-]", "").trim();
-		return clean.length() > 12 ? clean.substring(0, 12) : clean;
 	}
 
 	private static int within(int value, int most)

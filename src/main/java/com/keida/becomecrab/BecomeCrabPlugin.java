@@ -381,7 +381,7 @@ public class BecomeCrabPlugin extends Plugin
 		List<Player> here = new ArrayList<>();
 		for (Player player : client.getTopLevelWorldView().players())
 		{
-			if (player == me || names.contains(Crabmate.cleanName(player.getName())))
+			if (player == me || names.contains(Names.clean(player.getName())))
 			{
 				here.add(player);
 			}
@@ -539,7 +539,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		List<String> winners = names(top.group(1));
 		Player me = client.getLocalPlayer();
-		String myName = me == null ? "" : Crabmate.cleanName(me.getName());
+		String myName = me == null ? "" : Names.clean(me.getName());
 		lastWinner = winners.isEmpty() || winners.get(0).equalsIgnoreCase(myName) ? null : winners.get(0);
 		if (winners.stream().anyMatch(myName::equalsIgnoreCase))
 		{
@@ -598,7 +598,7 @@ public class BecomeCrabPlugin extends Plugin
 		List<String> names = new ArrayList<>();
 		for (String name : list.split("[,&!]|\\band\\b"))
 		{
-			String clean = Crabmate.cleanName(name);
+			String clean = Names.clean(name);
 			if (!clean.isEmpty())
 			{
 				names.add(clean);
@@ -801,7 +801,7 @@ public class BecomeCrabPlugin extends Plugin
 				looks.put(mate.name, mate.look);
 			}
 		}
-		looks.put(Crabmate.cleanName(me.getName()), look());
+		looks.put(Names.clean(me.getName()), look());
 		return looks;
 	}
 
@@ -931,7 +931,7 @@ public class BecomeCrabPlugin extends Plugin
 	private BecomeCrabCard card(Player me)
 	{
 		BecomeCrabCard card = new BecomeCrabCard();
-		card.name = Crabmate.cleanName(me.getName());
+		card.name = Names.clean(me.getName());
 		card.kills = records.kills;
 		// Your real form, never one you are only trying on.
 		card.look = CrabLook.at(records.kills, config.showPet(), config.showParts(), config.showBody()).code();
@@ -1286,7 +1286,7 @@ public class BecomeCrabPlugin extends Plugin
 		Player son = crowd.gemstoneCrab(client.getLocalPlayer());
 		if (son != null && son.getName() != null)
 		{
-			facts.put("son", Crabmate.cleanName(son.getName()));
+			facts.put("son", Names.clean(son.getName()));
 		}
 		int summoners = summoners().size();
 		if (summoners > 1)
@@ -1300,7 +1300,7 @@ public class BecomeCrabPlugin extends Plugin
 		Player me = client.getLocalPlayer();
 		if (me != null && me.getName() != null)
 		{
-			facts.put("name", Crabmate.cleanName(me.getName()));
+			facts.put("name", Names.clean(me.getName()));
 		}
 		CrabStyle style = fight == null ? null : fight.style();
 		if (style != null)
