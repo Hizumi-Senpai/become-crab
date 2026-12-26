@@ -352,6 +352,7 @@ public class BecomeCrabPlugin extends Plugin
 			save(BIGGEST_HIT, records.biggestHit);
 			showRecords();
 		}
+		greetSon(); // Family comes before chatter.
 		if (talk.ready(client.getTickCount()))
 		{
 			say(record ? Collections.singletonList(CrabTalk.Mood.RECORD) : hit.getAmount() == 0 ? Collections.singletonList(CrabTalk.Mood.MISS)

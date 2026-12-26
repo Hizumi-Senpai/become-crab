@@ -23,6 +23,7 @@ final class CrabTalk
 	private static final int QUIET_TICKS = 50;
 	private static final int EXTRA_QUIET_TICKS = 50;
 	private static final int REMEMBERED = 15;
+	private static final int JUST_NOW = 3;
 
 	private final Map<Mood, List<String>> lines = new EnumMap<>(Mood.class);
 	private final Random random;
@@ -88,8 +89,15 @@ final class CrabTalk
 		fresh.removeAll(recent);
 		if (fresh.isEmpty())
 		{
-			// All were said lately, so take the one said longest ago.
-			fresh.add(recent.stream().filter(choices::containsKey).findFirst().orElseThrow(IllegalStateException::new));
+			// All were said lately, so take the one said longest ago, unless that was only just now.
+			List<String> said = new ArrayList<>(recent);
+			said.subList(Math.max(0, said.size() - JUST_NOW), said.size()).clear();
+			said.retainAll(choices.keySet());
+			if (said.isEmpty())
+			{
+				return null;
+			}
+			fresh.add(said.get(0));
 		}
 		String line = fresh.get(random.nextInt(fresh.size()));
 		recent.remove(line);
