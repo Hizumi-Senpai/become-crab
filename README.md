@@ -12,7 +12,7 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Live crab board:** press **Join crab board** to compare DPS with others at the crab. Click a player to see their style, level and gear. You also see each other's crab forms
 - **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
 - **Trash talk** from the crab, about your gear, your misses, the top player and the arrows on the ground. Also in your chat box
-- **All hail the crab:** when it climbs out, you and the others on the live board chant. This only shows on your screen and is never really said
+- **Summon the crab:** when it climbs out, you and the others on the live board raise your arms and chant "Crab! Crab! Crab!", and it answers. This only shows on your screen and is never really said
 - **Family reunion:** when you or someone on the board is a Gemstone Crab, the big one recognizes its child
 - **Crab forms** as your crab count goes up:
 

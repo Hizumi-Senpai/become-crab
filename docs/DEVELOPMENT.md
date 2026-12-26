@@ -25,7 +25,8 @@
 
 - The new Gemstone Crab body and the bigger pets. The other forms were checked in the game with 0.2.0
 - As a Gemstone Crab your real body is hidden, so others on the board who reach 10,000 crabs cannot be clicked on your screen
-- Whether the crab's climbing animation is seen when you wait at the next spot, which starts the chant
+- Whether the crab's climbing animation is seen when you wait at the next spot, which starts the summoning
+- Whether the raised arms look right in the game, and stop when you attack
 - Which dropped items of other players the game shows you, which the ground value depends on
 - The live board between real players. So far it was tested with simulated clients
 - Whether every hit is seen in a big crowd, which the damage share depends on

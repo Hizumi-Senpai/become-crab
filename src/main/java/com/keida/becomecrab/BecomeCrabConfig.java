@@ -186,7 +186,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "chants", name = "Players talk back", description = "You and the others on the live board chant when the crab rises, and Gemstone Crabs answer their father. Only on your screen, nothing is really said.", position = 2, section = FUN)
+	@ConfigItem(keyName = "chants", name = "Players talk back", description = "You and the others on the live board summon the crab with your arms up when it rises, and Gemstone Crabs answer their father. Only on your screen, nothing is really said.", position = 2, section = FUN)
 	default boolean chants()
 	{
 		return true;

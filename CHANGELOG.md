@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (test version)
+
+- Summoning ritual: when the crab climbs out, you and the live board raise your arms and chant together, the crab answers, and all hail it
+
 ## 0.3.2 (test version)
 
 - The crab recognizes players who became a Gemstone Crab, and they answer

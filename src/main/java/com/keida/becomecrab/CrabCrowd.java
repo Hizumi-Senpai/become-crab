@@ -132,6 +132,20 @@ final class CrabCrowd
 		}
 	}
 
+	/** Arms up for the crab. Only on this screen. */
+	void cheer(Player player)
+	{
+		Crabby crabby = find(player);
+		if (crabby != null && crabby.big.showing())
+		{
+			crabby.big.attack();
+		}
+		else
+		{
+			CrabCostume.cheer(player);
+		}
+	}
+
 	/** The world is loading, so everything drawn in it must go. */
 	void worldChanges()
 	{

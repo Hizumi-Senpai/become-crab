@@ -97,7 +97,6 @@ CHANT|The crab cometh!
 CHANT|Praise the claw!
 CHANT|It walks sideways among us!
 CHANT|Hail the shiny one!
-CHANT|Crab! Crab! Crab!
 CHANT|One of us! One of us!
 FULL_CRAB|You look just like my cousin from Rellekka.
 FULL_CRAB|No gems? Do not worry, you are still growing.
@@ -117,3 +116,16 @@ CHILD|Not in front of my friends, Dad!
 CHILD|I am not little anymore, Dad!
 CHILD|Did you bring gems?
 CHILD|Mom says hi.
+SUMMONED|You called?
+SUMMONED|WHO SUMMONS ME? Oh. You again.
+SUMMONED|You could have just knocked.
+SUMMONED|Yes, yes, crab. That is my name. Do not wear it out.
+SUMMONED|I was in the bath!
+SUMMONED|The ritual worked. Now you have to live with it.
+SUMMONED|Louder! I could barely hear you through my shell.
+SUMMONED|Arms down, please. You are scaring the arrows.
+SUMMONED|My people! Please do not hit me this time.
+SUMMONED|You summon me every ten minutes. Get a hobby.
+SUMMONED|{summoners} of you, and nobody brought a snack?
+SUMMONED|{summoners} voices call my name. {summoners} idiots.
+SUMMONED|A choir of {summoners}! And all of you off key.
