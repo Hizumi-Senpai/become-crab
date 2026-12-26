@@ -65,7 +65,7 @@ public class CrabMovesTest
 		Model full = model(0, -200, -400);
 		for (int percent : new int[]{15, 35, 100, 180})
 		{
-			CrabMoves moves = new CrabMoves(client(true), CrabForm.GEMSTONE_CRAB, percent, 1);
+			CrabMoves moves = new CrabMoves(client(true), CrabForm.GEMSTONE_CRAB, percent, 1, null);
 			for (int frame = 0; frame < 3; frame++)
 			{
 				float[] small = moves.animate(full).getVerticesY();
@@ -80,7 +80,7 @@ public class CrabMovesTest
 	public void neverResizesTheModelItself()
 	{
 		Model full = model(0, -200, -400);
-		assertSame(full, new CrabMoves(client(false), CrabForm.GEMSTONE_CRAB, 35, 1).animate(full));
+		assertSame(full, new CrabMoves(client(false), CrabForm.GEMSTONE_CRAB, 35, 1, null).animate(full));
 		assertArrayEquals(new float[]{0, -200, -400}, full.getVerticesY(), 0);
 	}
 }

@@ -543,7 +543,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		ritual();
 		letPlayersSpeak();
-		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize());
+		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize(), config.sideways());
 	}
 
 	private void watchCrab()

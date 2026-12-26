@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 (test version)
+
+- The Gemstone Crab really walks instead of sliding, sideways like a crab should. "Walk sideways" can be turned off
+
 ## 0.3.4 (test version)
 
 - The small Gemstone Crab and the pets keep their proper shape when they move, and stand on the ground

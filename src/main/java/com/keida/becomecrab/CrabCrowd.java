@@ -63,7 +63,7 @@ final class CrabCrowd
 	}
 
 	/** Dresses the players that have a look and puts everyone else back. */
-	void tick(Iterable<? extends Player> players, Map<String, CrabLook> looks, int petPercent, int bigPercent)
+	void tick(Iterable<? extends Player> players, Map<String, CrabLook> looks, int petPercent, int bigPercent, boolean sideways)
 	{
 		Map<String, Player> here = new HashMap<>();
 		for (Player player : players)
@@ -80,7 +80,7 @@ final class CrabCrowd
 				crabby.pet.follow(player, look.pet, petPercent);
 				if (look.body == CrabForm.GEMSTONE_CRAB)
 				{
-					crabby.big.show(player, bigPercent);
+					crabby.big.show(player, bigPercent, sideways);
 				}
 				else
 				{

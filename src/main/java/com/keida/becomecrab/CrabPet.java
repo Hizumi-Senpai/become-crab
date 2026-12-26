@@ -117,7 +117,7 @@ final class CrabPet
 
 	private void move()
 	{
-		crab.setAnimationController(new CrabMoves(client, kind, percent, walking ? AnimationID.HUNTING_CRAB_WALK : AnimationID.HUNTING_CRAB_READY));
+		crab.setAnimationController(new CrabMoves(client, kind, percent, walking ? AnimationID.HUNTING_CRAB_WALK : AnimationID.HUNTING_CRAB_READY, null));
 	}
 
 	private int radius()

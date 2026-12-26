@@ -91,13 +91,19 @@ public interface BecomeCrabConfig extends Config
 		return 35;
 	}
 
-	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 5, section = FORM)
+	@ConfigItem(keyName = "sideways", name = "Walk sideways", description = "The Gemstone Crab walks like a real crab. Turn off to walk forwards.", position = 5, section = FORM)
+	default boolean sideways()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 6, section = FORM)
 	default Where where()
 	{
 		return Where.EVERYWHERE;
 	}
 
-	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. Your crab count does not change.", position = 6, section = FORM)
+	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. Your crab count does not change.", position = 7, section = FORM)
 	default TryOn tryOn()
 	{
 		return TryOn.OFF;

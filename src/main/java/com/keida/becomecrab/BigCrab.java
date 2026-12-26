@@ -1,6 +1,7 @@
 package com.keida.becomecrab;
 
 import net.runelite.api.*;
+import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.AnimationID;
 
 /**
@@ -10,12 +11,16 @@ import net.runelite.api.gameval.AnimationID;
  */
 final class BigCrab
 {
+	private static final int QUARTER = 512;
 	/** Half the width of the real crab: two and a half tiles. */
 	private static final int REAL_RADIUS = Perspective.LOCAL_TILE_SIZE * 5 / 2;
 
 	private final Client client;
 	private RuneLiteObject crab;
+	private final CrabWalk walk = new CrabWalk();
 	private int percent;
+	private boolean sideways;
+	private LocalPoint last;
 
 	BigCrab(Client client)
 	{
@@ -28,8 +33,9 @@ final class BigCrab
 		return crab != null;
 	}
 
-	void show(Player player, int wantedPercent)
+	void show(Player player, int wantedPercent, boolean walkSideways)
 	{
+		sideways = walkSideways;
 		if (crab != null && percent == wantedPercent)
 		{
 			return;
@@ -49,19 +55,29 @@ final class BigCrab
 		crab.setAnimationController(moves(AnimationID.CRAB_BOSS_IDLE));
 		// Draws the ground under all of the crab first, or it would cover parts of the crab.
 		crab.setRadius(Math.max(Perspective.LOCAL_HALF_TILE_SIZE, REAL_RADIUS * percent / 100));
-		step(player);
 		if (isNew)
 		{
+			last = null;
+			crab.setOrientation(player.getCurrentOrientation());
+			step(player);
 			crab.setActive(true);
 		}
 	}
 
+	/** Many times per tick: goes where the player goes. */
 	void step(Player player)
 	{
 		if (crab != null)
 		{
-			crab.setLocation(player.getLocalLocation(), player.getWorldLocation().getPlane());
-			crab.setOrientation(player.getCurrentOrientation());
+			LocalPoint now = player.getLocalLocation();
+			int dx = last == null ? 0 : now.getX() - last.getX();
+			int dy = last == null ? 0 : now.getY() - last.getY();
+			last = now;
+			int facing = player.getCurrentOrientation();
+			boolean walking = dx != 0 || dy != 0;
+			crab.setLocation(now, player.getWorldLocation().getPlane());
+			crab.setOrientation(CrabPet.turn(crab.getOrientation(), walking && sideways ? facing + QUARTER : facing));
+			walk.moved(dx, dy, crab.getOrientation());
 		}
 	}
 
@@ -83,7 +99,7 @@ final class BigCrab
 
 	private CrabMoves moves(int animation)
 	{
-		return new CrabMoves(client, CrabForm.GEMSTONE_CRAB, percent, animation);
+		return new CrabMoves(client, CrabForm.GEMSTONE_CRAB, percent, animation, walk);
 	}
 
 	void leave()
