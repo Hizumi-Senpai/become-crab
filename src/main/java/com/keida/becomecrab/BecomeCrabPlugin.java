@@ -9,6 +9,7 @@ import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.*;
 import net.runelite.api.events.*;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.Notifier;
@@ -17,6 +18,7 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
@@ -43,6 +45,7 @@ public class BecomeCrabPlugin extends Plugin
 	private static final String TOP_FINISHES = "topFinishes";
 	private static final String BIGGEST_HIT = "biggestHit";
 	private static final String BOARD = "board";
+	private static final String STYLE_KILLS = "kills_";
 
 	@Inject
 	private Client client;
@@ -59,6 +62,8 @@ public class BecomeCrabPlugin extends Plugin
 	@Inject
 	private ClientToolbar toolbar;
 	@Inject
+	private ItemManager itemManager;
+	@Inject
 	private FightBox fightBox;
 	@Inject
 	private WayOutOverlay wayOut;
@@ -66,6 +71,7 @@ public class BecomeCrabPlugin extends Plugin
 	private final BurrowClock clock = new BurrowClock();
 	private final CrabCostume costume = new CrabCostume();
 	private final CrabTalk talk = new CrabTalk(new Random());
+	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private CrabRecords records = new CrabRecords();
 	private CrabPet pet;
 	private CrabPanel panel;
@@ -89,7 +95,7 @@ public class BecomeCrabPlugin extends Plugin
 	protected void startUp()
 	{
 		pet = new CrabPet(client);
-		panel = new CrabPanel();
+		panel = new CrabPanel(itemManager);
 		button = NavigationButton.builder().tooltip("Become Crab").priority(8).panel(panel)
 			.icon(ImageUtil.loadImageResource(BecomeCrabPlugin.class, "icon.png")).build();
 		toolbar.addNavigation(button);
@@ -182,6 +188,10 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		int before = fight.biggestHit();
 		fight.myHit(client.getTickCount(), hit.getAmount());
+		if (hit.getAmount() > 0)
+		{
+			fight.wearing(worn());
+		}
 		if (hit.getAmount() > records.biggestHit)
 		{
 			records.biggestHit = hit.getAmount();
@@ -189,6 +199,23 @@ public class BecomeCrabPlugin extends Plugin
 			showRecords();
 		}
 		say(hit.getAmount() == 0 ? CrabTalk.Mood.MISS : before > 0 && hit.getAmount() > before ? CrabTalk.Mood.BIG_HIT : CrabTalk.Mood.CHAT);
+	}
+
+	@Subscribe
+	public void onStatChanged(StatChanged event)
+	{
+		Integer before = lastXp.put(event.getSkill(), event.getXp());
+		CrabStyle style = CrabStyle.of(event.getSkill());
+		if (style != null && before != null && fight != null && event.getXp() > before)
+		{
+			fight.gained(style, event.getXp() - before);
+		}
+	}
+
+	private int[] worn()
+	{
+		ItemContainer worn = client.getItemContainer(InventoryID.WORN);
+		return worn == null ? new int[0] : Arrays.stream(worn.getItems()).mapToInt(Item::getId).filter(id -> id > 0).toArray();
 	}
 
 	@Subscribe
@@ -239,7 +266,11 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		records.kills++;
 		save(KILLS, records.kills);
-		CrabRun run = new CrabRun(done.dps(client.getTickCount()), done.damage(), done.share(), LocalDate.now());
+		CrabStyle style = done.style() == null ? CrabStyle.ATTACK : done.style();
+		int styleKills = ++records.styleKills[style.ordinal()];
+		save(STYLE_KILLS + style.name(), styleKills);
+		CrabRun run = new CrabRun(done.dps(client.getTickCount()), done.damage(), done.share(), done.biggestHit(), LocalDate.now(),
+			style, client.getRealSkillLevel(style.skill()), done.gear());
 		int place = records.add(run);
 		save(BOARD, records.saveBoard());
 		if (config.summary())
@@ -365,6 +396,7 @@ public class BecomeCrabPlugin extends Plugin
 			case CONNECTION_LOST:
 				pet.leave();
 				forgetPlace();
+				lastXp.clear();
 				break;
 			default:
 				break;
@@ -429,6 +461,10 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		loaded.topFinishes = saved(BecomeCrabConfig.GROUP, TOP_FINISHES);
 		loaded.biggestHit = saved(BecomeCrabConfig.GROUP, BIGGEST_HIT);
+		for (CrabStyle style : CrabStyle.values())
+		{
+			loaded.styleKills[style.ordinal()] = saved(BecomeCrabConfig.GROUP, STYLE_KILLS + style.name());
+		}
 		loaded.loadBoard(configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, BOARD));
 		records = loaded;
 		showRecords();
@@ -454,7 +490,7 @@ public class BecomeCrabPlugin extends Plugin
 
 	private void showRecords()
 	{
-		CrabPanel.View view = new CrabPanel.View(records);
+		CrabPanel.View view = new CrabPanel.View(records, id -> itemManager.getItemComposition(id).getName());
 		CrabPanel target = panel;
 		SwingUtilities.invokeLater(() -> target.show(view));
 	}

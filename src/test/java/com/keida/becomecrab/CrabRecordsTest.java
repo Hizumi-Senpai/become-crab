@@ -11,7 +11,7 @@ public class CrabRecordsTest
 
 	private static CrabRun run(double dps)
 	{
-		return new CrabRun(dps, (long) (dps * 600), 0.1234, DAY);
+		return new CrabRun(dps, (long) (dps * 600), 0.1234, 42, DAY, CrabStyle.MAGIC, 87, new int[]{4151, 11665, 22981});
 	}
 
 	@Test
@@ -41,18 +41,25 @@ public class CrabRecordsTest
 		assertEquals(9.5, loaded.board().get(0).dps, 0);
 		assertEquals(0.1234, loaded.board().get(0).share, 0);
 		assertEquals(DAY, loaded.board().get(0).day);
+		assertEquals(42, loaded.board().get(0).biggestHit);
+		assertEquals(CrabStyle.MAGIC, loaded.board().get(0).style);
+		assertEquals(87, loaded.board().get(0).level);
+		assertArrayEquals(new int[]{4151, 11665, 22981}, loaded.board().get(0).gear);
+		CrabRun naked = new CrabRun(1, 1, 1, 1, DAY, CrabStyle.ATTACK, 1, new int[0]);
+		assertEquals(0, CrabRun.load(naked.save()).gear.length);
 	}
 
 	@Test
 	public void skipsDamagedSaves()
 	{
 		CrabRecords records = new CrabRecords();
-		for (String bad : new String[]{null, "", ";;", "1,2", "a,b,c,d", "-1,2,3,4", "1,2,99999,4", "1,2,3,99999999999999999", "1,2,3,999999999999999999999"})
+		for (String bad : new String[]{null, "", ";;", "1,2", "a,b,c,d,e,f,g,h", "-1,2,3,4,5,MAGIC,7,8", "1,2,99999,4,5,MAGIC,7,8",
+			"1,2,3,4,99999999999999999,MAGIC,7,8", "1,2,3,4,5,PINCHING,7,8", "1,2,3,4,5,MAGIC,999,8", "1,2,3,4,5,MAGIC,7,x", "1,2,3,4,5,MAGIC,7,-8"})
 		{
 			records.loadBoard(bad);
 			assertTrue(String.valueOf(bad), records.board().isEmpty());
 		}
-		records.loadBoard("junk;850,5100,1000,20000");
+		records.loadBoard("junk;850,5100,1000,40,20000,RANGED,90,861.10499");
 		assertEquals(1, records.board().size());
 	}
 

@@ -15,6 +15,8 @@ final class CrabFight
 	private int hits;
 	private int misses;
 	private int biggestHit;
+	private final long[] xp = new long[CrabStyle.values().length];
+	private int[] gear = new int[0];
 
 	CrabFight(int startTick)
 	{
@@ -42,6 +44,35 @@ final class CrabFight
 	void otherHit(int damage)
 	{
 		everyone += Math.max(0, damage);
+	}
+
+	void gained(CrabStyle style, int amount)
+	{
+		xp[style.ordinal()] += amount;
+	}
+
+	/** The style that got the most XP, or null before any. */
+	CrabStyle style()
+	{
+		CrabStyle best = null;
+		for (CrabStyle style : CrabStyle.values())
+		{
+			if (xp[style.ordinal()] > (best == null ? 0 : xp[best.ordinal()]))
+			{
+				best = style;
+			}
+		}
+		return best;
+	}
+
+	void wearing(int[] itemIds)
+	{
+		gear = itemIds;
+	}
+
+	int[] gear()
+	{
+		return gear;
 	}
 
 	boolean started()

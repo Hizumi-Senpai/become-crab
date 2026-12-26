@@ -9,7 +9,7 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Burrow timer** with a warning before the crab leaves
 - **Damage share:** how much of the crab's damage was yours, plus DPS, biggest hit and accuracy
 - **Shell and tunnel markers** after it burrows
-- **Personal leaderboard** of your ten best crabs
+- **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
 - **Trash talk** from the crab
 - **Crab forms** as your crab count goes up:
 

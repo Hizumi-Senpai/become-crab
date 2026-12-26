@@ -37,4 +37,22 @@ public class CrabFightTest
 		fight.myHit(601, 5);
 		assertTrue(fight.countsAsKill());
 	}
+
+	@Test
+	public void theStyleIsWhereMostXpWent()
+	{
+		CrabFight fight = new CrabFight(0);
+		assertNull(fight.style());
+		fight.gained(CrabStyle.STRENGTH, 50);
+		fight.gained(CrabStyle.MAGIC, 30);
+		assertEquals(CrabStyle.STRENGTH, fight.style());
+		fight.gained(CrabStyle.MAGIC, 30);
+		assertEquals(CrabStyle.MAGIC, fight.style());
+		assertNull(CrabStyle.of(net.runelite.api.Skill.HITPOINTS));
+		assertNull(CrabStyle.of(net.runelite.api.Skill.MINING));
+		for (CrabStyle style : CrabStyle.values())
+		{
+			assertEquals(style, CrabStyle.of(style.skill()));
+		}
+	}
 }

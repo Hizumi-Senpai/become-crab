@@ -14,6 +14,8 @@ final class CrabRecords
 	int kills;
 	int topFinishes;
 	int biggestHit;
+	/** Crabs by the style you trained, counted by this plugin only. */
+	final int[] styleKills = new int[CrabStyle.values().length];
 	private final List<CrabRun> board = new ArrayList<>();
 
 	List<CrabRun> board()

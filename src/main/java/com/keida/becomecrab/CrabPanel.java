@@ -1,12 +1,15 @@
 package com.keida.becomecrab;
 
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
+import java.util.function.IntFunction;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.PluginPanel;
@@ -17,7 +20,7 @@ class CrabPanel extends PluginPanel
 	private static final Color GOLD = new Color(255, 200, 80);
 	private static final Color DONE = new Color(110, 210, 120);
 	private static final Color SOFT = new Color(165, 165, 165);
-	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
+	private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
 	/** A copy of the records, safe to read outside the client thread. */
 	static final class View
@@ -25,22 +28,38 @@ class CrabPanel extends PluginPanel
 		final int kills;
 		final int topFinishes;
 		final int biggestHit;
+		final int[] styleKills;
 		final List<CrabRun> board;
+		final Map<Integer, String> names = new HashMap<>();
 
-		View(CrabRecords records)
+		/** Item names can only be looked up on the client thread, so do it here. */
+		View(CrabRecords records, IntFunction<String> itemName)
 		{
 			kills = records.kills;
 			topFinishes = records.topFinishes;
 			biggestHit = records.biggestHit;
+			styleKills = records.styleKills.clone();
 			board = new ArrayList<>(records.board());
+			for (CrabRun run : board)
+			{
+				for (int id : run.gear)
+				{
+					names.computeIfAbsent(id, itemName::apply);
+				}
+			}
 		}
 	}
 
-	CrabPanel()
+	private final ItemManager items;
+	/** The board row that is open, by place, or 0. */
+	private int open;
+
+	CrabPanel(ItemManager items)
 	{
+		this.items = items;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(new EmptyBorder(10, 10, 10, 10));
-		show(new View(new CrabRecords()));
+		show(new View(new CrabRecords(), id -> ""));
 	}
 
 	void show(View view)
@@ -64,6 +83,13 @@ class CrabPanel extends PluginPanel
 		add(Box.createVerticalStrut(4));
 		add(row("Biggest hit", String.format("%,d", view.biggestHit), Color.WHITE));
 		add(row("Top 3 finishes", String.format("%,d", view.topFinishes), Color.WHITE));
+		for (CrabStyle style : CrabStyle.values())
+		{
+			if (view.styleKills[style.ordinal()] > 0)
+			{
+				add(row(style.title + " crabs", String.format("%,d", view.styleKills[style.ordinal()]), Color.WHITE));
+			}
+		}
 		add(Box.createVerticalStrut(12));
 		add(text("Best crabs by DPS", GOLD, true));
 		add(Box.createVerticalStrut(4));
@@ -71,17 +97,51 @@ class CrabPanel extends PluginPanel
 		{
 			add(text("<html><div style='width:145px'>Fight a crab for over 5 minutes, until it burrows, to get on the board.</div></html>", SOFT, false));
 		}
-		int place = 1;
-		for (CrabRun run : view.board)
+		for (int place = 1; place <= view.board.size(); place++)
 		{
-			JPanel row = row(place + ".  " + String.format("%.1f", run.dps) + " DPS", FightBox.percent(run.share) + "  " + DAY.format(run.day),
-				place == 1 ? GOLD : Color.WHITE);
-			row.setToolTipText(String.format("%,d damage", run.damage));
-			add(row);
-			place++;
+			addRun(view, place);
 		}
 		revalidate();
 		repaint();
+	}
+
+	private void addRun(View view, int place)
+	{
+		CrabRun run = view.board.get(place - 1);
+		JPanel row = row(place + ".  " + String.format("%.1f", run.dps) + " DPS", run.style.title + " " + run.level, place == 1 ? GOLD : Color.WHITE);
+		row.setToolTipText("Click to see the gear");
+		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		row.addMouseListener(new MouseAdapter()
+		{
+			@Override
+			public void mousePressed(MouseEvent event)
+			{
+				open = open == place ? 0 : place;
+				show(view);
+			}
+		});
+		add(row);
+		if (open != place)
+		{
+			return;
+		}
+		add(row("Damage", String.format("%,d", run.damage) + " (" + FightBox.percent(run.share) + ")", SOFT));
+		add(row("Biggest hit", String.valueOf(run.biggestHit), SOFT));
+		add(row("Day", DAY.format(run.day), SOFT));
+		JPanel gear = new JPanel(new GridLayout(0, 5));
+		gear.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		gear.setBorder(new EmptyBorder(4, 8, 8, 8));
+		gear.setAlignmentX(LEFT_ALIGNMENT);
+		for (int id : run.gear)
+		{
+			JLabel item = new JLabel();
+			item.setPreferredSize(new Dimension(36, 34));
+			item.setToolTipText(view.names.get(id));
+			items.getImage(id).addTo(item);
+			gear.add(item);
+		}
+		gear.setMaximumSize(new Dimension(Integer.MAX_VALUE, gear.getPreferredSize().height));
+		add(gear);
 	}
 
 	private static JPanel count(View view)
