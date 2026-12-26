@@ -1,34 +1,78 @@
-0-0|C:New face. Soft hands.|Y:Thanks?|C:We will fix that.
-0-0|C:Stay ten minutes. I have something for you.|Y:Is it gems?|C:It is tradition.
-0-0|Y:Why is everyone here so... crabby?|C:You will see.
-1-9|C:How is the pinch?|Y:It itches.|C:Good. That means it is working.
-1-9|C:Do you dream of the sea yet?|Y:How do you know about that?|C:We all do.
-1-9|C:Show me your hand.|Y:Why?|C:No reason. Nice thumb. Enjoy it.
-1-9|Y:Is this pinch contagious?|C:Only to people who hit crabs.|Y:Oh no.
-1-9|Y:I think I walked sideways today.|C:They grow up so fast.
-1-49|Y:Why did you pinch me?|C:Someone pinched me once.|Y:Who?|C:Eat your sand.
-10-49|C:Your little one has my eyes.|Y:Please do not say that.
-10-49|C:Has the little one eaten?|Y:It ate my lunch.|C:Good.
-10-99|Y:Who keeps putting sand in my boots?|C:You do. At night.
-50-99|C:Nice claw.|Y:What claw?|C:Denial. That is the second stage.
-50-499|Y:I cannot open doors anymore.|C:Why would a crab need doors?
-50-999|C:High five!|Y:I only have two.|C:High two, then.
-100-249|C:How many of me do you see?|Y:All of them.|C:The eyestalks fit you.
-100-499|Y:I can see my own back.|C:And? How is it?|Y:Crunchy.
-250-499|C:You are molting.|Y:It is just dandruff.|C:That was your shoulder.
-250-999|Y:I buried all my gold in the sand.|C:Good.|Y:I forgot where.|C:Classic crab.
-500-999|C:Do you still remember your name?|Y:Of course. It is {name}.|C:For now.
-500-999|Y:There was a gem in my ear this morning.|C:Leave it. It will grow.
-1000-9999|C:Why are you still hitting me?|Y:Click. Clack.|C:Fair point.
-1000-9999|C:Cousin, this is getting awkward.|Y:Just ten more minutes.|C:That is what I said, once.
-1000-9999|Y:Is there still a human in here?|C:There was one in here too.|Y:What?|C:What?
-10000-|C:So. You know how this ends.|Y:I know how it starts.|C:Pinch the next one for me.
-10000-|Y:Were you like me once?|C:I had a whip and a dream.|Y:And now?|C:Gems.
-1-|Y:Does this hurt?|C:Only my feelings.
-1-|C:What do you do with all that XP?|Y:I look at it.|C:And they call ME a crab.
-1-|C:What is the plan after 99?|Y:200 million XP.|C:You need help.
-1-|Y:Why always ten minutes?|C:Union rules.
-1-|Y:Where do you go when you dig?|C:My other job.
-1-|C:You are not even watching me.|Y:I am!|C:What color is my biggest gem?|Y:...Shiny?
-1-|C:Hit me softer, I have a headache.|Y:You have a head?|C:Rude.
-1-|Y:Do you ever hit back?|C:I did. Once. Check your hand.
+BIG|0-0|C:New face. Soft hands.|Y:Thanks?|C:We will fix that.
+BIG|0-0|C:Stay ten minutes. I have something for you.|Y:Is it gems?|C:It is tradition.
+BIG|0-0|Y:Why is everyone here so... crabby?|C:You will see.
+BIG|1-9|C:How is the pinch?|Y:It itches.|C:Good. That means it is working.
+BIG|1-9|C:Do you dream of the sea yet?|Y:How do you know about that?|C:We all do.
+BIG|1-9|C:Show me your hand.|Y:Why?|C:No reason. Nice thumb. Enjoy it.
+BIG|1-9|Y:Is this pinch contagious?|C:Only to people who hit crabs.|Y:Oh no.
+BIG|1-9|Y:I think I walked sideways today.|C:They grow up so fast.
+BIG|1-49|Y:Why did you pinch me?|C:Someone pinched me once.|Y:Who?|C:Eat your sand.
+BIG|10-49|C:Your little one has my eyes.|Y:Please do not say that.
+BIG|10-49|C:Has the little one eaten?|Y:It ate my lunch.|C:Good.
+BIG|10-99|Y:Who keeps putting sand in my boots?|C:You do. At night.
+BIG|50-99|C:Nice claw.|Y:What claw?|C:Denial. That is the second stage.
+BIG|50-499|Y:I cannot open doors anymore.|C:Why would a crab need doors?
+BIG|50-999|C:High five!|Y:I only have two.|C:High two, then.
+BIG|100-249|C:How many of me do you see?|Y:All of them.|C:The eyestalks fit you.
+BIG|100-499|Y:I can see my own back.|C:And? How is it?|Y:Crunchy.
+BIG|250-499|C:You are molting.|Y:It is just dandruff.|C:That was your shoulder.
+BIG|250-999|Y:I buried all my gold in the sand.|C:Good.|Y:I forgot where.|C:Classic crab.
+BIG|500-999|C:Do you still remember your name?|Y:Of course. It is {name}.|C:For now.
+BIG|500-999|Y:There was a gem in my ear this morning.|C:Leave it. It will grow.
+BIG|1000-9999|C:Why are you still hitting me?|Y:Click. Clack.|C:Fair point.
+BIG|1000-9999|C:Cousin, this is getting awkward.|Y:Just ten more minutes.|C:That is what I said, once.
+BIG|1000-9999|Y:Is there still a human in here?|C:There was one in here too.|Y:What?|C:What?
+BIG|10000-|C:So. You know how this ends.|Y:I know how it starts.|C:Pinch the next one for me.
+BIG|10000-|Y:Were you like me once?|C:I had a whip and a dream.|Y:And now?|C:Gems.
+BIG|1-|Y:Does this hurt?|C:Only my feelings.
+BIG|1-|C:What do you do with all that XP?|Y:I look at it.|C:And they call ME a crab.
+BIG|1-|C:What is the plan after 99?|Y:200 million XP.|C:You need help.
+BIG|1-|Y:Why always ten minutes?|C:Union rules.
+BIG|1-|Y:Where do you go when you dig?|C:My other job.
+BIG|1-|C:You are not even watching me.|Y:I am!|C:What color is my biggest gem?|Y:...Shiny?
+BIG|1-|C:Hit me softer, I have a headache.|Y:You have a head?|C:Rude.
+BIG|1-|Y:Do you ever hit back?|C:I did. Once. Check your hand.
+THANKS|0-|Y:I said hi for you.|C:What did they say?|Y:That you owe them sand.|C:They never let it go.
+THANKS|0-|Y:Your family got your message.|C:Did they cry?|Y:A little.|C:Good.
+THANKS|0-|Y:They ask when you are coming home.|C:Tell them I have a shift.|Y:Always?|C:Every eighteen seconds.
+HI|0-|Y:The big one says hi.|C:He does? After all these years?|Y:He also says he won.|C:Typical.
+HI|0-|Y:I have a message from the big one.|C:Is he coming home?|Y:He just says hi.|C:He owes me sand.
+HI|0-|Y:The one with the gems sends his love.|C:I am not crying. It is sea water.
+ANY|0-0|C:You hit crabs? Cute. Have you met the big one?|Y:What big one?|C:Varlamore. Follow the gems.
+ANY|0-0|C:I am only the practice crab.|Y:Practice for what?|C:For HIM.
+ANY|0-0|C:There is a crab covered in gems, you know.|Y:Where?|C:In the rainforest. Bring soft hands.
+ANY|0-0|C:Save your strength. He likes them fresh.|Y:Who does?|C:Nobody. Forget it.
+ANY|0-0|C:Ten minutes. That is all he asks.|Y:Who asks?|C:Go to the rainforest. You will see.
+ANY|1-49|C:Wait. You smell like HIM.|Y:Like who?|C:Show me your hand.
+ANY|1-49|C:Is that a pinch mark?|Y:It is nothing.|C:That is what the last one said.
+ANY|1-49|C:He pinched you? He never even writes to us!
+ANY|1-49|C:Do not scratch it.|Y:Why not?|C:It grows faster.|Y:WHAT grows faster?
+ANY|50-999|C:Careful with that... is that a claw?|Y:No.|C:Welcome home.
+ANY|50-999|C:Which beach are you from?|Y:I am not a crab.|C:Nobody said crab.
+ANY|50-999|C:One of his, are you?|Y:One of whose?|C:They never know, at first.
+ANY|100-999|C:Nice eyes.|Y:Thank you.|C:All four of them.
+ANY|1000-9999|C:Cousin! Stop! It is me!|Y:Click?|C:Oh. You are one of HIS.
+ANY|1000-9999|C:You are hitting your own family.|Y:It is good XP.|C:Fair.
+ANY|1000-9999|C:So the pinch took you all the way.|Y:Clack.|C:I will tell the others.
+ANY|10000-|C:It is YOU. The big one!|Y:Keep your voice down.|C:Does he know you left?
+ANY|10000-|C:Are the stories true?|Y:All of them.|C:Even the pinch?|Y:Give me your hand.
+ANY|10000-|C:Dad?!|Y:Wrong beach, kid.
+ANY|1-|C:His mother is asking about him, you know.
+ANY|1-|C:Is it true he used to have two legs?|Y:Who?|C:Forget it.
+ANY|1-|C:We do not talk about where he came from.|Y:Why not?|C:He had pockets.
+ANY|1-|C:He sleeps under three mines at once.|Y:How?|C:He is very big, and a bit lazy.
+ROCK|0-|C:Do I look like a rock to you?|Y:Kind of.|C:Perfect.
+ROCK|0-|C:My cousin is bigger. And shinier.|Y:Where is he?|C:Under Varlamore. Mostly.
+ROCK|1-|C:He used to train here, you know.|Y:Who?|C:Before the gems. Before the shell.
+SAND|0-|C:Is there sand in your boots?|Y:Everywhere.|C:That is how it starts.
+SAND|1-|C:He got his pinch on a beach like this.|Y:Who pinched him?|C:I was hungry.
+KING|0-|C:I am the KING of crabs.|Y:What about the one with the gems?|C:We do not say his name here.
+KING|1-|C:He pinched you? I have a crown!|Y:He has gems.|C:Get off my beach.
+AMMONITE|0-|C:I have waited here for a million years.|Y:For what?|C:My cousin. He said eighteen seconds.
+AMMONITE|1-|C:Every age has a crab of gems.|Y:What happened to the old one?|C:Ask the new one.
+SWAMP|0-|C:He got the rainforest. I got the swamp.|Y:That seems unfair.|C:He got gems too.
+SWAMP|1-|C:Tell him his cousin in the swamp is fine.|Y:Are you fine?|C:No.
+FROST|0-|C:C-c-cold.|Y:Why do you live here?|C:My c-cousin said it was a beach.
+FROST|1-|C:Is it w-warm where he lives?|Y:Very.|C:He never t-tells us.
+HERMIT|0-|C:I like to be alone.|Y:Sorry.|C:The big one is worse. He digs a hole when you visit.
+HERMIT|1-|C:He grew his own shell, you know. Show-off.

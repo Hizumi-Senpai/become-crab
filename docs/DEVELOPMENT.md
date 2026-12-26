@@ -21,7 +21,8 @@
 | `CrabPet`, `BigCrab`, `CrabModels`, `CrabMoves` | Crabs drawn by the plugin: the pets and the Gemstone Crab body. `CrabMoves` resizes each frame after it is posed, never before |
 | `CrabCrowd` | Puts a form on a player and takes it off again |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
-| `CrabChats`, `crab-chats.txt` | Talks between you and the crab, by crab count |
+| `CrabChats`, `crab-chats.txt` | Talks between you and all crabs, by crab count |
+| `CrabCousins` | The other crabs in the world, and when they talk |
 | `FightBox`, `WayOutOverlay`, `CrabPanel` | What you see |
 
 ## Not proven in the game yet

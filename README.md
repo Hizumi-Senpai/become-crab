@@ -11,6 +11,7 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
 - **Trash talk** from the crab, about your gear, your misses, the last winner and the arrows on the ground. Also in your chat box
 - **Talks:** you and the crab chat now and then, and what you say changes as you turn into a crab
+- **Other crabs know him:** Rock Crabs, Sand Crabs and others around the world sometimes talk to you about the big one. When he sends his greetings to a cousin, you can go and deliver them
 - **Summon the crab:** when it climbs out, you raise your arms and chant "Crab! Crab! Crab!", and it answers. The players around you raise their arms too. This only shows on your screen and is never really said
 - **Family reunion:** when you are a Gemstone Crab, the big one recognizes its child
 - **Crab forms** as your crab count goes up:
