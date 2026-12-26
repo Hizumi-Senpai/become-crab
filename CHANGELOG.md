@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (test version)
+
+- What the crab says also shows in your chat box
+- The crab announces itself when it climbs out, and everyone on the live board hails it
+- The crab talks about the top player, the last top crusher and what the items on the ground are worth
+
 ## 0.2.0 (test version)
 
 - Live crab board with a join button, on screen and in the side panel

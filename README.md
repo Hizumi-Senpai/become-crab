@@ -11,7 +11,8 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Cave box with a timer**, shortly before the crab leaves and while it travels, and a box on its shell
 - **Live crab board:** press **Join crab board** to compare DPS with others at the crab. Click a player to see their style, level and gear. You also see each other's crab forms
 - **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
-- **Trash talk** from the crab, about your gear, your level, your misses and your records
+- **Trash talk** from the crab, about your gear, your misses, the top player and the arrows on the ground. Also in your chat box
+- **All hail the crab:** when it climbs out, you and the others on the live board chant. This only shows on your screen and is never really said
 - **Crab forms** as your crab count goes up:
 
 | Crabs | Form |

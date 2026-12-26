@@ -164,7 +164,19 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "importKills", name = "Use Gemstone Crab count", description = "If the Gemstone Crab plugin counted more crabs than this one, use its number.", position = 1, section = FUN)
+	@ConfigItem(keyName = "talkInChat", name = "Trash talk in chat", description = "Also puts what the crab says in your chat box. Only you see it.", position = 1, section = FUN)
+	default boolean talkInChat()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "chants", name = "Hail the crab", description = "You and the others on the live board chant when the crab rises. Only on your screen, nothing is really said.", position = 2, section = FUN)
+	default boolean chants()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "importKills", name = "Use Gemstone Crab count", description = "If the Gemstone Crab plugin counted more crabs than this one, use its number.", position = 3, section = FUN)
 	default boolean importKills()
 	{
 		return true;

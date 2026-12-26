@@ -22,6 +22,8 @@
 ## Not proven in the game yet
 
 - How each form looks, how big the pets are, and whether hair or a beard shows through the helmet
+- Whether the crab's climbing animation is seen when you wait at the next spot, which starts the chant
+- Which dropped items of other players the game shows you, which the ground value depends on
 - The live board between real players. So far it was tested with simulated clients
 - Whether every hit is seen in a big crowd, which the damage share depends on
 - The full crab uses a RuneLite call marked for developer tools. NPC Morph on the Plugin Hub uses it too, but a reviewer could still object.

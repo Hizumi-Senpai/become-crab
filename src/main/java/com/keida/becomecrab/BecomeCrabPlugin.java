@@ -9,11 +9,16 @@ import javax.inject.Inject;
 import javax.swing.SwingUtilities;
 import net.runelite.api.*;
 import net.runelite.api.events.*;
+import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.Notifier;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.chat.ChatColorType;
+import net.runelite.client.chat.ChatMessageBuilder;
+import net.runelite.client.chat.ChatMessageManager;
+import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
@@ -51,7 +56,14 @@ public class BecomeCrabPlugin extends Plugin
 	private static final int AWAY_TICKS = 100;
 	private static final int BOARD_TICKS = 3;
 	private static final int BIG_CROWD = 20;
+	private static final int LITTER_TILES = 12;
+	private static final int LITTER_GP = 10_000;
+	/** A crab this soon after the last one has only just climbed out. */
+	private static final int FRESH_TICKS = 60;
+	private static final int CHANT_TICKS = 5;
 	private static final int MAX_LEVEL = 99;
+	/** Four seconds. */
+	private static final int SPEECH_CYCLES = 200;
 	/** The Gemstone Crab plugin by GIM Serenity and Pino keeps its count here. */
 	private static final String OTHER_GROUP = "gemstonecrab";
 	private static final String OTHER_KILLS = "crabCount";
@@ -79,6 +91,8 @@ public class BecomeCrabPlugin extends Plugin
 	@Inject
 	private ItemManager itemManager;
 	@Inject
+	private ChatMessageManager chatMessages;
+	@Inject
 	private FightBox fightBox;
 	@Inject
 	private WayOutOverlay wayOut;
@@ -90,7 +104,8 @@ public class BecomeCrabPlugin extends Plugin
 	private WSClient messages;
 
 	private final BurrowClock clock = new BurrowClock();
-	private final CrabTalk talk = new CrabTalk(new Random());
+	private final Random random = new Random();
+	private final CrabTalk talk = new CrabTalk(random);
 	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private CrabRecords records = new CrabRecords();
 	private CrabCrowd crowd;
@@ -107,6 +122,12 @@ public class BecomeCrabPlugin extends Plugin
 	private NPC shell;
 	private CrabFight fight;
 	private boolean warned;
+	private boolean risen;
+	private int burrowTick = -FRESH_TICKS;
+	private String lastWinner;
+	private long litter;
+	/** Who still has to chant, and when. */
+	private final Map<Player, Integer> chanters = new HashMap<>();
 	private int attackers;
 	private int wayOutUntil;
 	private List<GameObject> caves = Collections.emptyList();
@@ -178,12 +199,60 @@ public class BecomeCrabPlugin extends Plugin
 			fight = new CrabFight(client.getTickCount());
 			clock.restart();
 			warned = false;
+			risen = false;
 			talk.hush(client.getTickCount() + 20);
+			if (npc.getAnimation() == AnimationID.CRAB_BOSS_SPAWN || client.getTickCount() - burrowTick < FRESH_TICKS)
+			{
+				rise();
+			}
 		}
 		else if (npc.getId() == NpcID.GEMSTONE_CRAB_REMAINS)
 		{
 			shell = npc;
 		}
+	}
+
+	/** The crab climbs out: it shouts, and everyone on the board hails it. */
+	private void rise()
+	{
+		if (risen)
+		{
+			return;
+		}
+		risen = true;
+		say(Collections.singletonList(CrabTalk.Mood.RISING), 0);
+		if (!config.chants())
+		{
+			return;
+		}
+		Set<String> faithful = new HashSet<>();
+		for (Crabmate mate : live.mates())
+		{
+			faithful.add(mate.name);
+		}
+		Player me = client.getLocalPlayer();
+		for (Player player : client.getTopLevelWorldView().players())
+		{
+			if (player == me || faithful.contains(Crabmate.cleanName(player.getName())))
+			{
+				chanters.put(player, client.getTickCount() + 1 + random.nextInt(CHANT_TICKS));
+			}
+		}
+	}
+
+	private void chant()
+	{
+		int tick = client.getTickCount();
+		chanters.entrySet().removeIf(chanter ->
+		{
+			if (tick < chanter.getValue())
+			{
+				return false;
+			}
+			chanter.getKey().setOverheadText(talk.chant());
+			chanter.getKey().setOverheadCycle(SPEECH_CYCLES);
+			return true;
+		});
 	}
 
 	@Subscribe
@@ -267,8 +336,15 @@ public class BecomeCrabPlugin extends Plugin
 			return;
 		}
 		Matcher top = TOP_MESSAGE.matcher(message);
+		if (!top.matches())
+		{
+			return;
+		}
+		List<String> winners = names(top.group(1));
 		Player me = client.getLocalPlayer();
-		if (top.matches() && me != null && me.getName() != null && names(top.group(1)).contains(Text.standardize(me.getName())))
+		String myName = me == null ? "" : Crabmate.cleanName(me.getName());
+		lastWinner = winners.isEmpty() || winners.get(0).equalsIgnoreCase(myName) ? null : winners.get(0);
+		if (winners.stream().anyMatch(myName::equalsIgnoreCase))
 		{
 			records.topFinishes++;
 			save(TOP_FINISHES, records.topFinishes);
@@ -276,13 +352,17 @@ public class BecomeCrabPlugin extends Plugin
 		}
 	}
 
-	/** Splits "A, B, &amp; C!" into names. */
-	static Set<String> names(String list)
+	/** Splits "A, B, &amp; C!" into names, best first. */
+	static List<String> names(String list)
 	{
-		Set<String> names = new HashSet<>();
+		List<String> names = new ArrayList<>();
 		for (String name : list.split("[,&!]|\\band\\b"))
 		{
-			names.add(Text.standardize(name.trim()));
+			String clean = Crabmate.cleanName(name);
+			if (!clean.isEmpty())
+			{
+				names.add(clean);
+			}
 		}
 		return names;
 	}
@@ -291,7 +371,8 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		say(Collections.singletonList(CrabTalk.Mood.LEAVING), 0);
 		notifier.notify(config.burrowed(), "The Gemstone Crab has burrowed!");
-		wayOutUntil = client.getTickCount() + WAY_OUT_TICKS;
+		burrowTick = client.getTickCount();
+		wayOutUntil = burrowTick + WAY_OUT_TICKS;
 		CrabFight done = fight;
 		if (done != null && done.started())
 		{
@@ -342,6 +423,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		findCaves();
 		updateBoard(me);
+		chant();
 		crowd.tick(client.getTopLevelWorldView().players(), looks(me));
 	}
 
@@ -428,6 +510,10 @@ public class BecomeCrabPlugin extends Plugin
 		if (event.getActor() instanceof Player)
 		{
 			crowd.onAnimation((Player) event.getActor());
+		}
+		else if (crab != null && event.getActor() == crab && crab.getAnimation() == AnimationID.CRAB_BOSS_SPAWN)
+		{
+			rise();
 		}
 	}
 
@@ -645,6 +731,7 @@ public class BecomeCrabPlugin extends Plugin
 		caves = Collections.emptyList();
 		cavesFound = false;
 		lastScore = null;
+		chanters.clear();
 	}
 
 	private List<GameObject> searchCaves()
@@ -726,7 +813,22 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		if (!ranking.isEmpty() && ranking.get(0).id != 0)
 		{
-			moods.add(CrabTalk.Mood.BOARD);
+			moods.add(CrabTalk.Mood.TOP_PLAYER);
+			moods.add(CrabTalk.Mood.TOP_PLAYER);
+		}
+		else if (ranking.size() > 1)
+		{
+			moods.add(CrabTalk.Mood.TOP_IS_YOU);
+		}
+		if (lastWinner != null)
+		{
+			moods.add(CrabTalk.Mood.LAST_WINNER);
+		}
+		litter = litter();
+		if (litter >= LITTER_GP)
+		{
+			moods.add(CrabTalk.Mood.RICH);
+			moods.add(CrabTalk.Mood.RICH);
 		}
 		if (CrabForm.CLAW.unlockedAt(records.kills))
 		{
@@ -735,12 +837,46 @@ public class BecomeCrabPlugin extends Plugin
 		return moods;
 	}
 
+	/** What all the arrows and other things on the ground around the crab are worth. */
+	private long litter()
+	{
+		WorldView world = client.getTopLevelWorldView();
+		Tile[][] tiles = world.getScene().getTiles()[world.getPlane()];
+		int centerX = crab.getLocalLocation().getSceneX();
+		int centerY = crab.getLocalLocation().getSceneY();
+		long total = 0;
+		for (int x = Math.max(0, centerX - LITTER_TILES); x < Math.min(tiles.length, centerX + LITTER_TILES + 1); x++)
+		{
+			for (int y = Math.max(0, centerY - LITTER_TILES); y < Math.min(tiles[x].length, centerY + LITTER_TILES + 1); y++)
+			{
+				List<TileItem> items = tiles[x][y] == null ? null : tiles[x][y].getGroundItems();
+				for (TileItem item : items == null ? Collections.<TileItem>emptyList() : items)
+				{
+					total += (long) itemManager.getItemPrice(item.getId()) * item.getQuantity();
+				}
+			}
+		}
+		return total;
+	}
+
+	/** Like 850 gp, 34k gp or 1.2m gp. */
+	static String gp(long amount)
+	{
+		return amount >= 1_000_000 ? String.format("%.1fm gp", Math.floor(amount / 100_000.0) / 10)
+			: amount >= 1_000 ? amount / 1_000 + "k gp" : amount + " gp";
+	}
+
 	private Map<String, String> facts(int hit)
 	{
 		Map<String, String> facts = new HashMap<>();
 		facts.put("players", String.valueOf(attackers));
 		facts.put("kills", String.format("%,d", records.kills));
 		facts.put("hit", String.valueOf(hit));
+		facts.put("gp", gp(litter));
+		if (lastWinner != null)
+		{
+			facts.put("winner", lastWinner);
+		}
 		Player me = client.getLocalPlayer();
 		if (me != null && me.getName() != null)
 		{
@@ -776,7 +912,12 @@ public class BecomeCrabPlugin extends Plugin
 		if (line != null)
 		{
 			crab.setOverheadText(line);
-			crab.setOverheadCycle(200);
+			crab.setOverheadCycle(SPEECH_CYCLES);
+			if (config.talkInChat())
+			{
+				chatMessages.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(new ChatMessageBuilder()
+					.append(ChatColorType.HIGHLIGHT).append("Gemstone Crab: ").append(ChatColorType.NORMAL).append(line).build()).build());
+			}
 		}
 	}
 

@@ -12,7 +12,10 @@ final class CrabTalk
 {
 	enum Mood
 	{
-		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, BOARD, HALF_CRAB, MISS, BIG_HIT, RECORD, LEAVING
+		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, TOP_PLAYER, TOP_IS_YOU, LAST_WINNER, RICH, HALF_CRAB,
+		MISS, BIG_HIT, RECORD, LEAVING, RISING,
+		/** Said by the players on the board, not by the crab. */
+		CHANT
 	}
 
 	private static final int QUIET_TICKS = 50;
@@ -80,6 +83,13 @@ final class CrabTalk
 		last = choices.get(random.nextInt(choices.size()));
 		nextTick = tick + QUIET_TICKS + random.nextInt(EXTRA_QUIET_TICKS);
 		return last;
+	}
+
+	/** One line players chant when the crab rises. */
+	String chant()
+	{
+		List<String> chants = lines.get(Mood.CHANT);
+		return chants.get(random.nextInt(chants.size()));
 	}
 
 	void hush(int untilTick)

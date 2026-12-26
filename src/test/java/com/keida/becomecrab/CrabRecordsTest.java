@@ -2,7 +2,7 @@ package com.keida.becomecrab;
 
 import static org.junit.Assert.*;
 import java.time.LocalDate;
-import java.util.Set;
+import java.util.Arrays;
 import org.junit.Test;
 
 public class CrabRecordsTest
@@ -66,9 +66,17 @@ public class CrabRecordsTest
 	@Test
 	public void readsTheWinnersMessage()
 	{
-		Set<String> names = BecomeCrabPlugin.names("Zezima, Crab Lord, & Iron\u00A0Pinch!");
-		assertTrue(names.contains("zezima") && names.contains("crab lord") && names.contains("iron pinch"));
-		assertFalse(names.contains("crab"));
-		assertTrue(BecomeCrabPlugin.names("Sandy and Rocky!").contains("sandy"));
+		assertEquals(Arrays.asList("Zezima", "Crab Lord", "Iron Pinch"), BecomeCrabPlugin.names("Zezima, Crab Lord, & Iron\u00A0Pinch!"));
+		assertEquals(Arrays.asList("Sandy", "Rocky"), BecomeCrabPlugin.names("Sandy and Rocky!"));
+	}
+
+	@Test
+	public void shortensMoney()
+	{
+		assertEquals("850 gp", BecomeCrabPlugin.gp(850));
+		assertEquals("34k gp", BecomeCrabPlugin.gp(34_999));
+		assertEquals("999k gp", BecomeCrabPlugin.gp(999_999));
+		assertEquals("1.0m gp", BecomeCrabPlugin.gp(1_000_000));
+		assertEquals("12.3m gp", BecomeCrabPlugin.gp(12_399_999));
 	}
 }

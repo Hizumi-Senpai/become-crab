@@ -57,9 +57,6 @@ ALONE|Alone at last. Tell me about your clan.
 CROWD|{players} of you and I am still fine.
 CROWD|So many fans today!
 CROWD|One at a time, please. There is a line.
-BOARD|{top} hits harder than you. Just saying.
-BOARD|Have you thought about asking {top} for tips?
-BOARD|Look at {top} go! Oh, you are here too.
 HALF_CRAB|Nice claw. It suits you, cousin.
 HALF_CRAB|You are {kills} crabs in. There is no going back.
 HALF_CRAB|Does your mother know you are turning into this?
@@ -67,3 +64,34 @@ HALF_CRAB|Welcome to the family. Please stop hitting me.
 RECORD|{hit}?! That is your best ever. I am almost proud.
 RECORD|New record. I will tell my grandkids about that one.
 RECORD|{hit} damage! Okay {name}, we get it.
+TOP_PLAYER|{top} is really doing a number on me.
+TOP_PLAYER|{top} hits harder than you. Just saying.
+TOP_PLAYER|Somebody stop {top}!
+TOP_PLAYER|Have you thought about asking {top} for tips?
+TOP_PLAYER|Look at {top} go! Oh, you are here too.
+TOP_IS_YOU|You are really doing a number on me, {name}.
+TOP_IS_YOU|{name} is winning. I am not happy about it.
+TOP_IS_YOU|Can someone else have a turn? {name} is hurting me.
+LAST_WINNER|{winner} did a number on me last time.
+LAST_WINNER|I still have a bruise from {winner}.
+LAST_WINNER|{winner} was crowned top crusher. Rude.
+RICH|Sheesh, y'all must be rich. {gp} just lying on the ground!
+RICH|{gp} on the floor and nobody picks it up?
+RICH|You dropped {gp}. I am keeping it.
+RICH|{gp} on the ground. I am going to buy a bigger shell.
+RICH|All these arrows... {gp} worth of littering.
+RISING|THE CRAB RISES!
+RISING|The crab cometh.
+RISING|I LIVE! Again.
+RISING|Who dares wake me? Oh. You again.
+RISING|Did you miss me? You all miss a lot.
+RISING|Behold! My shiny side.
+RISING|Ah, fresh air. And fresh victims.
+CHANT|All hail the crab!
+CHANT|The crab rises!
+CHANT|The crab cometh!
+CHANT|Praise the claw!
+CHANT|It walks sideways among us!
+CHANT|Hail the shiny one!
+CHANT|Crab! Crab! Crab!
+CHANT|One of us! One of us!
