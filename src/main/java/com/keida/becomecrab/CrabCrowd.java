@@ -48,6 +48,20 @@ final class CrabCrowd
 		return false;
 	}
 
+	/** Someone who is a Gemstone Crab right now, you before others, or null. */
+	Player gemstoneCrab(Player me)
+	{
+		Player found = null;
+		for (Crabby crabby : crowd.values())
+		{
+			if (crabby.big.showing() && (found == null || crabby.player == me))
+			{
+				found = crabby.player;
+			}
+		}
+		return found;
+	}
+
 	/** Dresses the players that have a look and puts everyone else back. */
 	void tick(Iterable<? extends Player> players, Map<String, CrabLook> looks, int petPercent, int bigPercent)
 	{

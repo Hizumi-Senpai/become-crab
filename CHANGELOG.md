@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 (test version)
+
+- The crab recognizes players who became a Gemstone Crab, and they answer
+- New lines for full crabs
+- The crab says how many times you beat it
+- The crab waits longer before it repeats a line
+
 ## 0.3.1 (test version)
 
 - The Gemstone Crab form is much smaller by default and no longer has parts cut off. Its size can be changed

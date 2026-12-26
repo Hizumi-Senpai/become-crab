@@ -71,6 +71,14 @@ public class CrabRecordsTest
 	}
 
 	@Test
+	public void countsVisitsInWords()
+	{
+		assertEquals("First time", BecomeCrabPlugin.visits(0));
+		assertEquals("1 time", BecomeCrabPlugin.visits(1));
+		assertEquals("1,234 times", BecomeCrabPlugin.visits(1_234));
+	}
+
+	@Test
 	public void shortensMoney()
 	{
 		assertEquals("850 gp", BecomeCrabPlugin.gp(850));

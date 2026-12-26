@@ -63,6 +63,7 @@ public class BecomeCrabPlugin extends Plugin
 	/** A crab this soon after the last one has only just climbed out. */
 	private static final int FRESH_TICKS = 60;
 	private static final int CHANT_TICKS = 5;
+	private static final int ANSWER_TICKS = 4;
 	private static final int MAX_LEVEL = 99;
 	/** Four seconds. */
 	private static final int SPEECH_CYCLES = 200;
@@ -136,11 +137,13 @@ public class BecomeCrabPlugin extends Plugin
 	private CrabFight fight;
 	private boolean warned;
 	private boolean risen;
+	/** The crab greets its child once per visit. */
+	private boolean metSon;
 	private int burrowTick = -FRESH_TICKS;
 	private String lastWinner;
 	private long litter;
-	/** Who still has to chant, and when. */
-	private final Map<Player, Integer> chanters = new HashMap<>();
+	/** Who still has to say what, and when. */
+	private final List<Speaker> speakers = new ArrayList<>();
 	private int attackers;
 	private int wayOutUntil;
 	private List<GameObject> caves = Collections.emptyList();
@@ -215,6 +218,7 @@ public class BecomeCrabPlugin extends Plugin
 			clock.restart();
 			warned = false;
 			risen = false;
+			metSon = false;
 			talk.hush(client.getTickCount() + 20);
 			if (npc.getAnimation() == AnimationID.CRAB_BOSS_SPAWN || client.getTickCount() - burrowTick < FRESH_TICKS)
 			{
@@ -250,24 +254,59 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			if (player == me || faithful.contains(Crabmate.cleanName(player.getName())))
 			{
-				chanters.put(player, client.getTickCount() + 1 + random.nextInt(CHANT_TICKS));
+				speakers.add(new Speaker(player, CrabTalk.Mood.CHANT, client.getTickCount() + 1 + random.nextInt(CHANT_TICKS)));
 			}
 		}
 	}
 
-	private void chant()
+	/** When a player looks like a Gemstone Crab, the real one is their father. */
+	private void greetSon()
 	{
 		int tick = client.getTickCount();
-		chanters.entrySet().removeIf(chanter ->
+		if (metSon || !talk.ready(tick))
 		{
-			if (tick < chanter.getValue())
+			return;
+		}
+		Player son = crowd.gemstoneCrab(client.getLocalPlayer());
+		if (son == null || !say(Collections.singletonList(CrabTalk.Mood.SON), 0))
+		{
+			return;
+		}
+		metSon = true;
+		if (config.chants())
+		{
+			speakers.add(new Speaker(son, CrabTalk.Mood.CHILD, tick + ANSWER_TICKS));
+		}
+	}
+
+	private void letPlayersSpeak()
+	{
+		int tick = client.getTickCount();
+		speakers.removeIf(speaker ->
+		{
+			if (tick < speaker.tick)
 			{
 				return false;
 			}
-			chanter.getKey().setOverheadText(talk.chant());
-			chanter.getKey().setOverheadCycle(SPEECH_CYCLES);
+			speaker.player.setOverheadText(talk.playerLine(speaker.mood));
+			speaker.player.setOverheadCycle(SPEECH_CYCLES);
 			return true;
 		});
+	}
+
+	/** A player with something to say. It only shows on this screen. */
+	private static final class Speaker
+	{
+		final Player player;
+		final CrabTalk.Mood mood;
+		final int tick;
+
+		Speaker(Player player, CrabTalk.Mood mood, int tick)
+		{
+			this.player = player;
+			this.mood = mood;
+			this.tick = tick;
+		}
 	}
 
 	@Subscribe
@@ -438,7 +477,11 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		findCaves();
 		updateBoard(me);
-		chant();
+		if (crab != null)
+		{
+			greetSon();
+		}
+		letPlayersSpeak();
 		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize());
 	}
 
@@ -746,7 +789,7 @@ public class BecomeCrabPlugin extends Plugin
 		caves = Collections.emptyList();
 		cavesFound = false;
 		lastScore = null;
-		chanters.clear();
+		speakers.clear();
 	}
 
 	private List<GameObject> searchCaves()
@@ -845,7 +888,15 @@ public class BecomeCrabPlugin extends Plugin
 			moods.add(CrabTalk.Mood.RICH);
 			moods.add(CrabTalk.Mood.RICH);
 		}
-		if (CrabForm.CLAW.unlockedAt(records.kills))
+		if (crowd.gemstoneCrab(client.getLocalPlayer()) != null)
+		{
+			moods.add(CrabTalk.Mood.SON);
+		}
+		else if (look().body != null)
+		{
+			moods.add(CrabTalk.Mood.FULL_CRAB);
+		}
+		else if (CrabForm.CLAW.unlockedAt(records.kills))
 		{
 			moods.add(CrabTalk.Mood.HALF_CRAB);
 		}
@@ -874,6 +925,12 @@ public class BecomeCrabPlugin extends Plugin
 		return total;
 	}
 
+	/** How often you beat the crab, in words. */
+	static String visits(int kills)
+	{
+		return kills == 0 ? "First time" : kills == 1 ? "1 time" : String.format("%,d times", kills);
+	}
+
 	/** Like 850 gp, 34k gp or 1.2m gp. */
 	static String gp(long amount)
 	{
@@ -886,8 +943,14 @@ public class BecomeCrabPlugin extends Plugin
 		Map<String, String> facts = new HashMap<>();
 		facts.put("players", String.valueOf(attackers));
 		facts.put("kills", String.format("%,d", records.kills));
+		facts.put(records.kills == 0 ? "first" : "visits", visits(records.kills));
 		facts.put("hit", String.valueOf(hit));
 		facts.put("gp", gp(litter));
+		Player son = crowd.gemstoneCrab(client.getLocalPlayer());
+		if (son != null && son.getName() != null)
+		{
+			facts.put("son", Crabmate.cleanName(son.getName()));
+		}
 		if (lastWinner != null)
 		{
 			facts.put("winner", lastWinner);
@@ -921,7 +984,8 @@ public class BecomeCrabPlugin extends Plugin
 		return facts;
 	}
 
-	private void say(List<CrabTalk.Mood> moods, int hit)
+	/** Returns false when the crab stays quiet. */
+	private boolean say(List<CrabTalk.Mood> moods, int hit)
 	{
 		String line = crab == null || !config.trashTalk() ? null : talk.say(client.getTickCount(), moods, facts(hit));
 		if (line != null)
@@ -934,6 +998,7 @@ public class BecomeCrabPlugin extends Plugin
 					.append(ChatColorType.HIGHLIGHT).append("Gemstone Crab: ").append(ChatColorType.NORMAL).append(line).build()).build());
 			}
 		}
+		return line != null;
 	}
 
 	private void chat(String text)

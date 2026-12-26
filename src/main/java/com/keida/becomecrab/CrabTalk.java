@@ -12,18 +12,22 @@ final class CrabTalk
 {
 	enum Mood
 	{
-		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, TOP_PLAYER, TOP_IS_YOU, LAST_WINNER, RICH, HALF_CRAB,
+		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, TOP_PLAYER, TOP_IS_YOU, LAST_WINNER, RICH, HALF_CRAB, FULL_CRAB, SON,
 		MISS, BIG_HIT, RECORD, LEAVING, RISING,
 		/** Said by the players on the board, not by the crab. */
-		CHANT
+		CHANT,
+		/** Said by a player who is a Gemstone Crab, back to the big one. */
+		CHILD
 	}
 
 	private static final int QUIET_TICKS = 50;
 	private static final int EXTRA_QUIET_TICKS = 50;
+	private static final int REMEMBERED = 15;
 
 	private final Map<Mood, List<String>> lines = new EnumMap<>(Mood.class);
 	private final Random random;
-	private String last = "";
+	/** The latest lines before filling in facts, so none comes back too soon. */
+	private final Deque<String> recent = new ArrayDeque<>();
 	private int nextTick;
 
 	CrabTalk(Random random)
@@ -63,7 +67,7 @@ final class CrabTalk
 	 */
 	String say(int tick, List<Mood> moods, Map<String, String> facts)
 	{
-		List<String> choices = new ArrayList<>();
+		Map<String, String> choices = new LinkedHashMap<>();
 		for (String line : lines.get(moods.get(random.nextInt(moods.size()))))
 		{
 			String filled = line;
@@ -71,25 +75,38 @@ final class CrabTalk
 			{
 				filled = filled.replace("{" + fact.getKey() + "}", fact.getValue());
 			}
-			if (filled.indexOf('{') < 0 && !filled.equals(last))
+			if (filled.indexOf('{') < 0)
 			{
-				choices.add(filled);
+				choices.put(line, filled);
 			}
 		}
 		if (choices.isEmpty())
 		{
 			return null;
 		}
-		last = choices.get(random.nextInt(choices.size()));
+		List<String> fresh = new ArrayList<>(choices.keySet());
+		fresh.removeAll(recent);
+		if (fresh.isEmpty())
+		{
+			// All were said lately, so take the one said longest ago.
+			fresh.add(recent.stream().filter(choices::containsKey).findFirst().orElseThrow(IllegalStateException::new));
+		}
+		String line = fresh.get(random.nextInt(fresh.size()));
+		recent.remove(line);
+		recent.add(line);
+		if (recent.size() > REMEMBERED)
+		{
+			recent.remove();
+		}
 		nextTick = tick + QUIET_TICKS + random.nextInt(EXTRA_QUIET_TICKS);
-		return last;
+		return choices.get(line);
 	}
 
-	/** One line players chant when the crab rises. */
-	String chant()
+	/** A line for a player: a chant when the crab rises, or an answer to their father. */
+	String playerLine(Mood mood)
 	{
-		List<String> chants = lines.get(Mood.CHANT);
-		return chants.get(random.nextInt(chants.size()));
+		List<String> choices = lines.get(mood);
+		return choices.get(random.nextInt(choices.size()));
 	}
 
 	void hush(int untilTick)

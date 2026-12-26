@@ -1,7 +1,11 @@
 CHAT|My grandma molts harder than that.
 CHAT|Is that your best weapon, or your only one?
 CHAT|I have barnacles that hit harder.
-CHAT|Do you come here often? You do. I counted.
+CHAT|Do you come here often? You do. I counted. {visits}.
+CHAT|{visits} you have fought me. {visits}! And here I am.
+CHAT|After {visits}, you would think you had it figured out.
+CHAT|{first}, huh? I can always tell.
+CHAT|{first}? Do not worry, I will be gentle.
 CHAT|I am not even using my good claw.
 CHAT|You know I just leave after ten minutes, right?
 CHAT|Tickles.
@@ -95,3 +99,21 @@ CHANT|It walks sideways among us!
 CHANT|Hail the shiny one!
 CHANT|Crab! Crab! Crab!
 CHANT|One of us! One of us!
+FULL_CRAB|You look just like my cousin from Rellekka.
+FULL_CRAB|No gems? Do not worry, you are still growing.
+FULL_CRAB|A crab hitting a crab. What has the world come to?
+FULL_CRAB|Finally, someone I can look in the eyestalks.
+SON|Is that my son?!
+SON|{son}?! Is that you? You have my gems!
+SON|Son! You never write!
+SON|{son}, put that down and hug your father.
+SON|You have your mother's claws, {son}.
+SON|Everyone, meet {son}. My pride and joy. Stop hitting me, son.
+SON|I left for ONE burrow and look how big you got!
+SON|Does your mother know you are out here hitting me?
+CHILD|Dad?!
+CHILD|Dad! You said ten minutes!
+CHILD|Not in front of my friends, Dad!
+CHILD|I am not little anymore, Dad!
+CHILD|Did you bring gems?
+CHILD|Mom says hi.
