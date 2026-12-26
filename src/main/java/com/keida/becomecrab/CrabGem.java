@@ -1,5 +1,7 @@
 package com.keida.becomecrab;
 
+import java.util.Locale;
+
 /** What a shell can give you. */
 enum CrabGem
 {
@@ -19,10 +21,10 @@ enum CrabGem
 	/** Which gem the game's message is about, or null. */
 	static CrabGem in(String message)
 	{
-		String text = message.toLowerCase();
+		String text = message.toLowerCase(Locale.ENGLISH);
 		for (CrabGem gem : values())
 		{
-			if (text.contains(gem.name().toLowerCase().replace('_', ' ')))
+			if (text.contains(gem.name().toLowerCase(Locale.ENGLISH).replace('_', ' ')))
 			{
 				return gem;
 			}

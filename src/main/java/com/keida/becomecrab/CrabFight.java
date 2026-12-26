@@ -5,6 +5,8 @@ final class CrabFight
 {
 	/** You must keep hitting for five minutes, the rule other crab counters use too. */
 	static final int KILL_TICKS = 500;
+	/** No crab stays longer than about ten and a half minutes. */
+	private static final int LONGEST_TICKS = 1_100;
 	private static final double TICK_SECONDS = 0.6;
 
 	private final int startTick;
@@ -84,6 +86,12 @@ final class CrabFight
 	int[] gear()
 	{
 		return gear;
+	}
+
+	/** False when so much time went by that this must be another crab. */
+	boolean canStillBe(int tick)
+	{
+		return tick - startTick < LONGEST_TICKS;
 	}
 
 	boolean started()

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import org.junit.Test;
@@ -64,6 +65,24 @@ public class CrabChatsTest
 			List<CrabChats.Line> picked = chats.pick("FROST", 10);
 			String who = chats.all().stream().filter(chat -> chat.lines == picked).findFirst().get().who;
 			assertTrue(who, who.equals("ANY") || who.equals("FROST"));
+		}
+	}
+
+	@Test
+	public void worksInEveryLanguage()
+	{
+		Locale before = Locale.getDefault();
+		try
+		{
+			// Turkish has its own small letter for I.
+			Locale.setDefault(new Locale("tr", "TR"));
+			assertEquals(CrabCousins.Family.KING, CrabCousins.family("KING SAND CRAB"));
+			assertEquals(CrabCousins.Family.HERMIT, CrabCousins.family("Hermit crab"));
+			assertEquals(CrabGem.SAPPHIRE, CrabGem.in("You mine an uncut sapphire."));
+		}
+		finally
+		{
+			Locale.setDefault(before);
 		}
 	}
 

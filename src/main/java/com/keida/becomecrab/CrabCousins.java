@@ -1,5 +1,6 @@
 package com.keida.becomecrab;
 
+import java.util.Locale;
 import net.runelite.api.NPC;
 import net.runelite.api.Perspective;
 import net.runelite.api.Player;
@@ -38,7 +39,7 @@ final class CrabCousins
 	/** The family of an NPC, or null if it is no crab that talks. */
 	static Family family(String name)
 	{
-		String text = name == null ? "" : name.toLowerCase();
+		String text = name == null ? "" : name.toLowerCase(Locale.ENGLISH);
 		// The big one speaks for himself, and in the raid people are busy.
 		if (!text.endsWith("crab") || text.startsWith("gemstone") || text.startsWith("jewelled"))
 		{
@@ -46,7 +47,7 @@ final class CrabCousins
 		}
 		for (Family family : Family.values())
 		{
-			if (text.contains(family.name().toLowerCase()))
+			if (text.contains(family.name().toLowerCase(Locale.ENGLISH)))
 			{
 				return family;
 			}

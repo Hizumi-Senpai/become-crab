@@ -38,6 +38,12 @@ public interface BecomeCrabConfig extends Config
 			this.form = form;
 		}
 
+		/** The form to show instead of your own, or null. The first crab show is only played once. */
+		CrabForm look()
+		{
+			return this == PINCH ? null : form;
+		}
+
 		@Override
 		public String toString()
 		{
@@ -189,7 +195,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "otherCrabs", name = "Other crabs talk", description = "Crabs elsewhere in the world, like Rock Crabs and Sand Crabs, sometimes talk to you about the big one. Only on your screen.", position = 3, section = FUN)
+	@ConfigItem(keyName = "otherCrabs", name = "Other crabs talk", description = "Crabs elsewhere in the world, like Rock Crabs and Sand Crabs, sometimes talk to you about the big one. Only on your screen, and only while you talk back.", position = 3, section = FUN)
 	default boolean otherCrabs()
 	{
 		return true;

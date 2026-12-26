@@ -60,6 +60,7 @@ public class CrabFormTest
 		for (CrabForm form : CrabForm.values())
 		{
 			assertEquals(form, BecomeCrabConfig.TryOn.valueOf(form.name()).form);
+			assertEquals("the show does not hide your own form", form == CrabForm.PINCH ? null : form, BecomeCrabConfig.TryOn.valueOf(form.name()).look());
 		}
 	}
 }
