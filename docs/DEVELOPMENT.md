@@ -12,6 +12,7 @@
 | --- | --- |
 | `BecomeCrabPlugin` | Listens to the game and passes it on |
 | `CrabFight`, `BurrowClock` | One crab: damage and time left |
+| `OldCounts` | Brings over totals from the Gemstone Crab and Gemstone Crab KC plugins, read only |
 | `CrabRecords`, `CrabRun`, `CrabStyle` | What is saved per character |
 | `CrabForm`, `CrabLook` | The forms, and which parts show |
 | `CrabCostume` | Claw, helmet and full crab, by changing the player |

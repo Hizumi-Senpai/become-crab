@@ -49,6 +49,12 @@ import net.runelite.client.util.Text;
 public class BecomeCrabPlugin extends Plugin
 {
 	private static final String BURROW_MESSAGE = "The gemstone crab burrows away";
+	private static final String CAN_MINE_MESSAGE = "You gained enough understanding of the crab to mine";
+	private static final String MINED_MESSAGE = "You swing your pick at the crab shell";
+	private static final String NOT_MINED_MESSAGE = "Your understanding of the gemstone crab is not great enough to mine";
+	private static final String GEM_MESSAGE = "You mine an uncut ";
+	/** One try at a shell can repeat its message, so it counts once in this time. */
+	private static final int SAME_SHELL_TICKS = 160;
 	private static final Pattern TOP_MESSAGE = Pattern.compile("^The top .*crab crushers? (?:was|were) (.+)$");
 	/** The shell can be mined for 90 seconds. */
 	private static final int WAY_OUT_TICKS = 150;
@@ -60,6 +66,7 @@ public class BecomeCrabPlugin extends Plugin
 	private static final int BIG_CROWD = 20;
 	private static final int LITTER_TILES = 12;
 	private static final int LITTER_GP = 10_000;
+	private static final int MANY_XP = 100_000;
 	/** A crab this soon after the last one has only just climbed out. */
 	private static final int FRESH_TICKS = 60;
 	/** Who the crab sends its greetings to. */
@@ -80,13 +87,18 @@ public class BecomeCrabPlugin extends Plugin
 	private static final int MAX_LEVEL = 99;
 	/** Four seconds. */
 	private static final int SPEECH_CYCLES = 200;
-	/** The Gemstone Crab plugin by GIM Serenity and Pino keeps its count here. */
-	private static final String OTHER_GROUP = "gemstonecrab";
-	private static final String OTHER_KILLS = "crabCount";
 	private static final String KILLS = "kills";
 	private static final String TOP_FINISHES = "topFinishes";
 	private static final String BIGGEST_HIT = "biggestHit";
 	private static final String BOARD = "board";
+	private static final String XP = "xp";
+	private static final String SHELLS = "shells";
+	private static final String FAILED_SHELLS = "failedShells";
+	private static final String ALL_GEMS = "allGems";
+	private static final String GEMS = "gems_";
+	private static final String BROUGHT_OVER = "broughtOver";
+	/** XP comes in with every hit, so it is only saved this often. */
+	private static final int SAVE_XP_TICKS = 100;
 	private static final String STYLE_KILLS = "kills_";
 	private static final String JOINED_BEFORE = "joinedBefore";
 
@@ -147,6 +159,11 @@ public class BecomeCrabPlugin extends Plugin
 
 	private NPC crab;
 	private NPC shell;
+	private boolean canMine;
+	private int shellTick = -SAME_SHELL_TICKS;
+	private boolean xpUnsaved;
+	/** Something to tell you as soon as you are in the game. */
+	private String news;
 	private CrabFight fight;
 	private boolean warned;
 	private boolean risen;
@@ -476,9 +493,11 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		Integer before = lastXp.put(event.getSkill(), event.getXp());
 		CrabStyle style = CrabStyle.of(event.getSkill());
-		if (style != null && before != null && fight != null && event.getXp() > before)
+		if (style != null && before != null && crab != null && fight != null && event.getXp() > before)
 		{
 			fight.gained(style, event.getXp() - before);
+			records.xp += event.getXp() - before;
+			xpUnsaved = true;
 		}
 	}
 
@@ -501,6 +520,10 @@ public class BecomeCrabPlugin extends Plugin
 			burrowed();
 			return;
 		}
+		if (mining(message))
+		{
+			return;
+		}
 		Matcher top = TOP_MESSAGE.matcher(message);
 		if (!top.matches())
 		{
@@ -516,6 +539,49 @@ public class BecomeCrabPlugin extends Plugin
 			save(TOP_FINISHES, records.topFinishes);
 			showRecords();
 		}
+	}
+
+	/** Messages about the shell. */
+	private boolean mining(String message)
+	{
+		int tick = client.getTickCount();
+		boolean mined = message.startsWith(MINED_MESSAGE);
+		if (message.startsWith(CAN_MINE_MESSAGE))
+		{
+			canMine = true;
+		}
+		else if (mined || message.startsWith(NOT_MINED_MESSAGE))
+		{
+			if (tick - shellTick < SAME_SHELL_TICKS)
+			{
+				return true;
+			}
+			shellTick = tick;
+			if (mined)
+			{
+				save(SHELLS, ++records.shells);
+			}
+			else
+			{
+				save(FAILED_SHELLS, ++records.failedShells);
+			}
+			showRecords();
+		}
+		else if (message.startsWith(GEM_MESSAGE) && tick - shellTick < SAME_SHELL_TICKS)
+		{
+			save(ALL_GEMS, ++records.allGems);
+			CrabGem gem = CrabGem.in(message);
+			if (gem != null)
+			{
+				save(GEMS + gem.key, ++records.gems[gem.ordinal()]);
+			}
+			showRecords();
+		}
+		else
+		{
+			return false;
+		}
+		return true;
 	}
 
 	/** Splits "A, B, &amp; C!" into names, best first. */
@@ -539,6 +605,8 @@ public class BecomeCrabPlugin extends Plugin
 		notifier.notify(config.burrowed(), "The Gemstone Crab has burrowed!");
 		burrowTick = client.getTickCount();
 		wayOutUntil = burrowTick + WAY_OUT_TICKS;
+		canMine = false;
+		saveXp();
 		CrabFight done = fight;
 		if (done != null && done.started())
 		{
@@ -547,6 +615,7 @@ public class BecomeCrabPlugin extends Plugin
 		fight = null;
 		if (done == null || !done.countsAsKill())
 		{
+			showRecords();
 			return;
 		}
 		records.kills++;
@@ -578,6 +647,16 @@ public class BecomeCrabPlugin extends Plugin
 		if (me == null)
 		{
 			return;
+		}
+		if (news != null)
+		{
+			chat(news);
+			news = null;
+		}
+		if (xpUnsaved && client.getTickCount() % SAVE_XP_TICKS == 0)
+		{
+			saveXp();
+			showRecords();
 		}
 		if (crab != null)
 		{
@@ -901,6 +980,8 @@ public class BecomeCrabPlugin extends Plugin
 
 	private void forgetPlace()
 	{
+		saveXp();
+		canMine = false;
 		crab = null;
 		shell = null;
 		fight = null;
@@ -940,29 +1021,68 @@ public class BecomeCrabPlugin extends Plugin
 	private void load()
 	{
 		CrabRecords loaded = new CrabRecords();
-		loaded.kills = saved(BecomeCrabConfig.GROUP, KILLS);
-		if (config.importKills())
-		{
-			// Only here, never after a kill, or one crab could count twice.
-			loaded.kills = Math.max(loaded.kills, saved(OTHER_GROUP, OTHER_KILLS));
-		}
-		loaded.topFinishes = saved(BecomeCrabConfig.GROUP, TOP_FINISHES);
-		loaded.biggestHit = saved(BecomeCrabConfig.GROUP, BIGGEST_HIT);
+		loaded.kills = (int) saved(BecomeCrabConfig.GROUP, KILLS);
+		loaded.topFinishes = (int) saved(BecomeCrabConfig.GROUP, TOP_FINISHES);
+		loaded.biggestHit = (int) saved(BecomeCrabConfig.GROUP, BIGGEST_HIT);
 		for (CrabStyle style : CrabStyle.values())
 		{
-			loaded.styleKills[style.ordinal()] = saved(BecomeCrabConfig.GROUP, STYLE_KILLS + style.name());
+			loaded.styleKills[style.ordinal()] = (int) saved(BecomeCrabConfig.GROUP, STYLE_KILLS + style.name());
+		}
+		loaded.xp = saved(BecomeCrabConfig.GROUP, XP);
+		loaded.shells = (int) saved(BecomeCrabConfig.GROUP, SHELLS);
+		loaded.failedShells = (int) saved(BecomeCrabConfig.GROUP, FAILED_SHELLS);
+		loaded.allGems = (int) saved(BecomeCrabConfig.GROUP, ALL_GEMS);
+		for (CrabGem gem : CrabGem.values())
+		{
+			loaded.gems[gem.ordinal()] = (int) saved(BecomeCrabConfig.GROUP, GEMS + gem.key);
 		}
 		loaded.loadBoard(configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, BOARD));
+		// Only here, never after a kill, or one crab could count twice.
+		boolean broughtOver = config.importKills() && OldCounts.bringOver(loaded, this::saved);
 		records = loaded;
+		xpUnsaved = false;
+		if (broughtOver)
+		{
+			saveCounts();
+		}
 		showRecords();
 	}
 
-	private int saved(String group, String key)
+	/** Keeps what came from another plugin, so it stays when that plugin's own numbers are gone. */
+	private void saveCounts()
+	{
+		save(KILLS, records.kills);
+		save(TOP_FINISHES, records.topFinishes);
+		save(XP, records.xp);
+		save(SHELLS, records.shells);
+		save(FAILED_SHELLS, records.failedShells);
+		save(ALL_GEMS, records.allGems);
+		for (CrabGem gem : CrabGem.values())
+		{
+			save(GEMS + gem.key, records.gems[gem.ordinal()]);
+		}
+		if (configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, BROUGHT_OVER) == null)
+		{
+			save(BROUGHT_OVER, true);
+			news = "Become Crab brought over your old counts: " + OldCounts.inWords(records) + ".";
+		}
+	}
+
+	private void saveXp()
+	{
+		if (xpUnsaved)
+		{
+			save(XP, records.xp);
+			xpUnsaved = false;
+		}
+	}
+
+	private long saved(String group, String key)
 	{
 		String text = configManager.getRSProfileConfiguration(group, key);
 		try
 		{
-			return text == null ? 0 : Math.max(0, Integer.parseInt(text));
+			return text == null ? 0 : Math.max(0, Long.parseLong(text));
 		}
 		catch (NumberFormatException e)
 		{
@@ -1069,6 +1189,14 @@ public class BecomeCrabPlugin extends Plugin
 		facts.put(records.kills == 0 ? "first" : "visits", visits(records.kills));
 		facts.put("hit", String.valueOf(hit));
 		facts.put("gp", gp(litter));
+		if (records.xp >= MANY_XP)
+		{
+			facts.put("xp", String.format("%,d", records.xp));
+		}
+		if (records.allGems > 1)
+		{
+			facts.put("gems", String.format("%,d", records.allGems));
+		}
 		facts.put("relatives", RELATIVES[random.nextInt(RELATIVES.length)]);
 		Player son = crowd.gemstoneCrab(client.getLocalPlayer());
 		if (son != null && son.getName() != null)
@@ -1167,9 +1295,10 @@ public class BecomeCrabPlugin extends Plugin
 		return client.getTickCount();
 	}
 
+	/** The shell, if you did enough damage to mine it. */
 	NPC shell()
 	{
-		return wayOutUntil > 0 ? shell : null;
+		return wayOutUntil > 0 && canMine ? shell : null;
 	}
 
 	int shellSeconds()

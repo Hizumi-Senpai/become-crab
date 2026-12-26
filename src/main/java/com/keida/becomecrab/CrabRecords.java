@@ -14,6 +14,13 @@ final class CrabRecords
 	int kills;
 	int topFinishes;
 	int biggestHit;
+	/** Combat XP from all crabs, without Hitpoints. */
+	long xp;
+	/** Shells you could and could not mine. */
+	int shells;
+	int failedShells;
+	int allGems;
+	final int[] gems = new int[CrabGem.values().length];
 	/** Crabs by the style you trained, counted by this plugin only. */
 	final int[] styleKills = new int[CrabStyle.values().length];
 	private final List<CrabRun> board = new ArrayList<>();

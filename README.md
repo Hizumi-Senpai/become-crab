@@ -8,8 +8,9 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 
 - **Burrow timer** with a warning before the crab leaves
 - **Damage share:** how much of the crab's damage was yours, plus DPS, biggest hit and accuracy
-- **Cave box with a timer**, shortly before the crab leaves and while it travels, and a box on its shell
+- **Cave box with a timer**, shortly before the crab leaves and while it travels, and a box on its shell when you can mine it
 - **Live crab board:** press **Join crab board** to compare DPS with others at the crab. Click a player to see their style, level and gear. You also see each other's crab forms
+- **Your totals:** crabs, XP, top 3 finishes, shells and every gem you mined
 - **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
 - **Trash talk** from the crab, about your gear, your misses, the top player and the arrows on the ground. Also in your chat box
 - **Summon the crab:** when it climbs out, you and the others on the live board raise your arms and chant "Crab! Crab! Crab!", and it answers. Players without the plugin raise their arms too. This only shows on your screen and is never really said
@@ -28,7 +29,9 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 
 **Try a form** in the settings shows any form early. Only you can see how you look, and others on the live board if you join it. A form you are only trying on is never shown to others.
 
-A crab counts when you are still dealing damage more than five minutes after it appeared and it burrows. If you use the Gemstone Crab plugin, its count is picked up when you log in.
+A crab counts when you are still dealing damage more than five minutes after it appeared and it burrows.
+
+**Coming from another plugin?** When you log in, Become Crab picks up your crabs, XP, top 3 finishes, shells and gems from the Gemstone Crab plugin, and your crabs and top 3 finishes from Gemstone Crab KC. It takes the highest number of each, only reads them, and also works after you remove those plugins.
 
 ## Good to know
 

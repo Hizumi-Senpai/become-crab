@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.8 (test version)
+
+- Counts your total crab XP, shells and gems
+- Brings over crabs, XP, top 3 finishes, shells and gems from the Gemstone Crab plugin, and crabs and top 3 finishes from Gemstone Crab KC
+- XP in the fight box
+- The shell only gets its box when you can mine it
+
 ## 0.3.7 (test version)
 
 - In the summoning, players who are already fighting raise their arms too, and players who arrive late join in

@@ -29,6 +29,11 @@ class CrabPanel extends PluginPanel
 		final int topFinishes;
 		final int biggestHit;
 		final int[] styleKills;
+		final long xp;
+		final int shells;
+		final int failedShells;
+		final int allGems;
+		final int[] gems;
 		final List<CrabRun> board;
 		final Map<Integer, String> names = new HashMap<>();
 
@@ -39,6 +44,11 @@ class CrabPanel extends PluginPanel
 			topFinishes = records.topFinishes;
 			biggestHit = records.biggestHit;
 			styleKills = records.styleKills.clone();
+			xp = records.xp;
+			shells = records.shells;
+			failedShells = records.failedShells;
+			allGems = records.allGems;
+			gems = records.gems.clone();
 			board = new ArrayList<>(records.board());
 			for (CrabRun run : board)
 			{
@@ -211,6 +221,7 @@ class CrabPanel extends PluginPanel
 		mine.add(Box.createVerticalStrut(12));
 		mine.add(text("Your records", GOLD, true));
 		mine.add(Box.createVerticalStrut(4));
+		mine.add(row("XP from crabs", String.format("%,d", view.xp), Color.WHITE));
 		mine.add(row("Biggest hit", String.format("%,d", view.biggestHit), Color.WHITE));
 		mine.add(row("Top 3 finishes", String.format("%,d", view.topFinishes), Color.WHITE));
 		for (CrabStyle style : CrabStyle.values())
@@ -220,6 +231,7 @@ class CrabPanel extends PluginPanel
 				mine.add(row(style.title + " crabs", String.format("%,d", view.styleKills[style.ordinal()]), Color.WHITE));
 			}
 		}
+		addGems(view);
 		mine.add(Box.createVerticalStrut(12));
 		mine.add(text("Best crabs by DPS", GOLD, true));
 		mine.add(Box.createVerticalStrut(4));
@@ -233,6 +245,28 @@ class CrabPanel extends PluginPanel
 		}
 		mine.revalidate();
 		mine.repaint();
+	}
+
+	private void addGems(View view)
+	{
+		int tries = view.shells + view.failedShells;
+		if (tries + view.allGems == 0)
+		{
+			return;
+		}
+		mine.add(Box.createVerticalStrut(12));
+		mine.add(text("Shells and gems", GOLD, true));
+		mine.add(Box.createVerticalStrut(4));
+		mine.add(row("Shells mined", String.format(view.failedShells == 0 ? "%,d" : "%,d of %,d", view.shells, tries), Color.WHITE));
+		mine.add(row("Gems", String.format("%,d", view.allGems), Color.WHITE));
+		for (CrabGem gem : CrabGem.values())
+		{
+			int count = view.gems[gem.ordinal()];
+			if (count > 0)
+			{
+				mine.add(row(gem.title, String.format("%,d", count) + " (" + FightBox.percent((double) count / Math.max(count, view.allGems)) + ")", SOFT));
+			}
+		}
 	}
 
 	private void addRun(View view, int place)

@@ -2,7 +2,6 @@
 
 Next up:
 - "Can I copy this?" on a loadout: what you own, what the rest costs, and its DPS at your level, using Crab Training Lab
-- Gem log for mined shells
 - Calm mode that dims the game while you wait (idea from AFK Crab Helper)
 - Crab Training Lab link: show the best gear and expected DPS next to your real DPS
 

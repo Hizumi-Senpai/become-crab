@@ -51,6 +51,17 @@ final class CrabFight
 		xp[style.ordinal()] += amount;
 	}
 
+	/** All combat XP from this crab. */
+	long xp()
+	{
+		long sum = 0;
+		for (long part : xp)
+		{
+			sum += part;
+		}
+		return sum;
+	}
+
 	/** The style that got the most XP, or null before any. */
 	CrabStyle style()
 	{

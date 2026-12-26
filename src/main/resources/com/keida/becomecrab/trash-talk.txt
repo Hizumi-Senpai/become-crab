@@ -7,6 +7,10 @@ CHAT|After {visits}, you would think you had it figured out.
 CHAT|{first}, huh? I can always tell.
 CHAT|{first}? Do not worry, I will be gentle.
 CHAT|I am not even using my good claw.
+CHAT|I gave you {xp} XP. What did you ever give me?
+CHAT|{xp} XP from hitting one crab. Go outside.
+CHAT|You took {gems} gems off my back. I counted those too.
+CHAT|{gems} gems, and not one thank you card.
 CHAT|You know I just leave after ten minutes, right?
 CHAT|Tickles.
 CHAT|I have infinite health. Do you have infinite time?

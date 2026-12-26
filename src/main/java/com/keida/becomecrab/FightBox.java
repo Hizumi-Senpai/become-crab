@@ -44,6 +44,7 @@ class FightBox extends OverlayPanel
 		if (fight.started())
 		{
 			line("Your damage", String.format("%,d", fight.damage()), Color.WHITE);
+			line("XP", String.format("%,d", fight.xp()), Color.WHITE);
 			line("Of this crab", percent(fight.share()), Color.WHITE);
 			line("DPS", String.format("%.1f", fight.dps(plugin.tick())), Color.WHITE);
 			line("Biggest hit", String.valueOf(fight.biggestHit()), Color.WHITE);

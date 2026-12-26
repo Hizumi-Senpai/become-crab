@@ -204,7 +204,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "importKills", name = "Use Gemstone Crab count", description = "If the Gemstone Crab plugin counted more crabs than this one, use its number.", position = 4, section = FUN)
+	@ConfigItem(keyName = "importKills", name = "Bring over old counts", description = "Uses your crabs, XP, top 3 finishes and gems from the Gemstone Crab and Gemstone Crab KC plugins when those are higher. Also works after you remove them.", position = 4, section = FUN)
 	default boolean importKills()
 	{
 		return true;
