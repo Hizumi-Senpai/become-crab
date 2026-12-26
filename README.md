@@ -4,7 +4,7 @@
 
 A RuneLite plugin for the Gemstone Crab in Old School RuneScape. A burrow timer, damage tracking and totals, wrapped in a story about hitting one crab for much too long.
 
-The pictures are drawings, not screenshots.
+The moving pictures are from the real game, filmed with the 117 HD plugin. The still ones with the crabs are drawings.
 
 ## The story
 
@@ -13,6 +13,8 @@ You came for the XP. You stayed ten minutes. Then he pinched you.
 ![Stay ten minutes. I have something for you. Is it gems? It is tradition.](docs/images/talk.png)
 
 > *The crab said it was tradition. It did not say whose. Since then your hand itches, and the sea sounds like someone calling your name.*
+
+![In the game: the crab pinches the player after the first kill, and they turn into a crab for a moment. What... was THAT?!](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/first-crab.gif)
 
 From then on you slowly change, and each new form unlocks a chapter in the side panel. The last one tells you who he used to be.
 
@@ -26,17 +28,32 @@ From then on you slowly change, and each new form unlocks a chapter in the side 
 - "Do you come here often? You do. I counted. 137 times."
 - "I left the oven on." *(while burrowing)*
 
+![In the game, the crab says: Missed me. I am five tiles wide.](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/five-tiles.gif)
+
+![In the game, the crab says: Who taught you that?](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/who-taught-you.gif)
+
 You talk back, too:
+
+![In the game. Crab: What is the plan after 99? Player: 200 million XP. Crab: You need help.](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/after-99.gif)
 
 > **Crab:** Nice claw.<br>
 > **You:** What claw?<br>
 > **Crab:** Denial. That is the second stage.
 
-And he has family:
+## Summon him
+
+When he climbs out, you raise your arms and chant, and he answers. The players around you raise their arms too, but only on your screen.
+
+![In the game: the player chants Crab! Crab! Crab! as the crab climbs out. Crab: Arms down, please. You are scaring the arrows.](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/summoning.gif)
+
+## He has family
+
 
 ![Rock Crab: I am only the practice crab. Sand Crab: You smell like HIM. Show me your hand. Swamp Crab: He got the rainforest. I got the swamp. Frost Crab: My c-cousin said it was a beach.](docs/images/cousins.png)
 
 ## What it does
+
+![The damage box: time until he burrows, your damage, XP, share of this crab, DPS, biggest hit, hits landed, players and crabs](https://raw.githubusercontent.com/Hizumi-Senpai/become-crab/main/docs/images/fight-box.png)
 
 - **Burrow timer** with a warning before the crab leaves
 - **Damage share:** how much of the crab's damage was yours, plus DPS, biggest hit and accuracy
@@ -47,7 +64,7 @@ And he has family:
 - **Talks:** you and the crab chat now and then, and what you say changes as you turn into a crab
 - **Other crabs know him:** Rock Crabs, Sand Crabs and others around the world sometimes talk to you about the big one. When he sends his greetings to a cousin, you can go and deliver them
 - **Secrets:** four of them, with new colors for your crab pet. No spoilers here
-- **Summon the crab:** when it climbs out, you raise your arms and chant "Crab! Crab! Crab!", and it answers. The players around you raise their arms too. This only shows on your screen and is never really said
+- **Summon the crab:** the chant is never really said, so nobody else sees it
 - **Family reunion:** when you are a Gemstone Crab, the big one recognizes its child
 - **Crab forms** as your crab count goes up:
 
