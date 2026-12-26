@@ -16,6 +16,8 @@ final class CrabModels
 		{
 			case GEMSTONE_CRAB:
 				return NpcID.GEMSTONE_CRAB;
+			case FULL_CRAB:
+				return NpcID.HORROR_ROCKCRAB;
 			case RAINBOW_CRAB:
 				return NpcID.RAINBOW_CRAB_A;
 			case BLUE_CRAB:
@@ -54,7 +56,8 @@ final class CrabModels
 		short[] faces = model.getFaceColors();
 		for (int i = 0; i < faces.length; i++)
 		{
-			faces[i] = color.paint(faces[i]);
+			// The full crab is a Rock Crab, which looks just like the ground. So this one is bright orange.
+			faces[i] = form == CrabForm.FULL_CRAB ? PetColor.paint(faces[i], 4, 7, 100, 14) : color.paint(faces[i]);
 		}
 		return model.light();
 	}

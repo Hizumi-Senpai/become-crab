@@ -2,7 +2,7 @@
 
 Parts of this plugin follow the approach of these BSD-2-Clause RuneLite plugins:
 
-- **NPC Morph** (https://github.com/osrssniffin/npc-morph): showing the player as an NPC and putting the normal animations back. Copyright (c) 2026, NPC Morph contributors
+- **NPC Morph** (https://github.com/osrssniffin/npc-morph): changing how a player looks on your own screen and putting the real look back. Copyright (c) 2026, NPC Morph contributors
 - **AFK Companion** (https://github.com/K0KS13/afk-companion): reading the burrow time from the health bar. Copyright (c) 2026, Jaka
 
 Reading the crab count of **Gemstone Crab** (https://github.com/ShaneeexD/GemstoneCrabTimer) follows the idea of **Gemstone Crab KC** (https://github.com/LuluMoxie/gemstone-crab-kc-plugin). Both are BSD-2-Clause. No code was copied from them.

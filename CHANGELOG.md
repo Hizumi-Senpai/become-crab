@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (test version)
+
+- The full crab is now bright orange, so you can see it on any ground and at night
+
 ## 0.6.1 (test version)
 
 - Walking away and coming back to the same crab no longer starts your damage and the count over

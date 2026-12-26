@@ -44,6 +44,11 @@ public enum PetColor
 		{
 			return color;
 		}
+		return paint(color, hue, saturation, contrast, light);
+	}
+
+	static short paint(short color, int hue, int saturation, int contrast, int light)
+	{
 		int lightness = Math.min(LIGHTEST, (color & 127) * contrast / 100 + light);
 		return (short) (hue << 10 | saturation << 7 | Math.max(2, lightness));
 	}
