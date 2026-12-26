@@ -8,7 +8,7 @@ public class BecomeCrabPluginTest
 {
 	public static void main(String[] args) throws Exception
 	{
-		ExternalPluginManager.loadBuiltin(BecomeCrabPlugin.class);
+		ExternalPluginManager.loadBuiltin(BecomeCrabPlugin.class, ClipRecorderPlugin.class);
 		RuneLite.main(args);
 	}
 }
