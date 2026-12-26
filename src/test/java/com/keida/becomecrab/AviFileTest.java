@@ -50,6 +50,13 @@ public class AviFileTest
 		{
 			assertNotNull(method);
 		}
+		assertNotNull(BecomeCrabPlugin.class.getDeclaredMethod("look"));
+		assertNotNull(WelcomeShow.class.getDeclaredField("tick"));
+		assertNotNull(CrabPanel.class.getDeclaredField("openForm"));
+		for (String field : new String[]{"ritual", "chat", "talker", "burrowTick", "metSon", "panel", "fightBox"})
+		{
+			assertNotNull(BecomeCrabPlugin.class.getDeclaredField(field));
+		}
 		assertEquals(WelcomeShow.class, BecomeCrabPlugin.class.getDeclaredField("show").getType());
 		assertEquals(net.runelite.api.NPC.class, BecomeCrabPlugin.class.getDeclaredField("crab").getType());
 	}
