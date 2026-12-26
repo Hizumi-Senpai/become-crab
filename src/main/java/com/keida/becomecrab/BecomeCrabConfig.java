@@ -1,5 +1,6 @@
 package com.keida.becomecrab;
 
+import java.awt.Color;
 import net.runelite.client.config.*;
 
 @ConfigGroup(BecomeCrabConfig.GROUP)
@@ -50,7 +51,10 @@ public interface BecomeCrabConfig extends Config
 	@ConfigSection(name = "Fight box and alerts", description = "The box on screen and the notifications.", position = 1)
 	String FIGHT = "fight";
 
-	@ConfigSection(name = "Fun", description = "Extras.", position = 2)
+	@ConfigSection(name = "Live board", description = "Compare with others at the crab. Join with the button in the side panel.", position = 2)
+	String LIVE = "live";
+
+	@ConfigSection(name = "Fun", description = "Extras.", position = 3)
 	String FUN = "fun";
 
 	@ConfigItem(keyName = "showPet", name = "Crab pet", description = "A crab follows you, from 10 crabs.", position = 0, section = FORM)
@@ -109,14 +113,47 @@ public interface BecomeCrabConfig extends Config
 		return Notification.ON;
 	}
 
-	@ConfigItem(keyName = "showWay", name = "Mark shell and tunnel", description = "After the crab leaves, marks its shell and the tunnel to the next spot.", position = 4, section = FIGHT)
+	@ConfigItem(keyName = "showWay", name = "Mark cave and shell", description = "Draws a box on the cave to the next spot, and on the crab's shell after it leaves.", position = 4, section = FIGHT)
 	default boolean showWay()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "summary", name = "Crab summary", description = "A chat line with your damage after each crab.", position = 5, section = FIGHT)
+	@Range(max = 600)
+	@Units(Units.SECONDS)
+	@ConfigItem(keyName = "caveSeconds", name = "Mark cave before", description = "How long before the crab leaves the cave gets its box.", position = 5, section = FIGHT)
+	default int caveSeconds()
+	{
+		return 30;
+	}
+
+	@ConfigItem(keyName = "caveTimer", name = "Timer on the cave", description = "Shows the time left on the cave.", position = 6, section = FIGHT)
+	default boolean caveTimer()
+	{
+		return true;
+	}
+
+	@Alpha
+	@ConfigItem(keyName = "caveColor", name = "Cave color", description = "The color of the box on the cave.", position = 7, section = FIGHT)
+	default Color caveColor()
+	{
+		return new Color(90, 200, 255);
+	}
+
+	@ConfigItem(keyName = "summary", name = "Crab summary", description = "A chat line with your damage after each crab.", position = 8, section = FIGHT)
 	default boolean summary()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "showBoard", name = "Board on screen", description = "Shows the live board on screen while you are on it.", position = 0, section = LIVE)
+	default boolean showBoard()
+	{
+		return true;
+	}
+
+	@ConfigItem(keyName = "showOthers", name = "See other crabs", description = "Shows the crab forms of others on the board.", position = 1, section = LIVE)
+	default boolean showOthers()
 	{
 		return true;
 	}

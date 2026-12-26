@@ -17,8 +17,15 @@ import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
+import net.runelite.client.events.PartyChanged;
 import net.runelite.client.events.RuneScapeProfileChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.party.PartyMember;
+import net.runelite.client.party.PartyService;
+import net.runelite.client.party.WSClient;
+import net.runelite.client.party.events.UserJoin;
+import net.runelite.client.party.events.UserPart;
+import net.runelite.client.party.messages.PartyMessage;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.ClientToolbar;
@@ -29,7 +36,7 @@ import net.runelite.client.util.Text;
 
 @PluginDescriptor(
 	name = "Become Crab",
-	description = "Fight the Gemstone Crab until you become one. Timer, damage share, records and crab forms.",
+	description = "Fight the Gemstone Crab until you become one. Timer, damage share, live board and crab forms.",
 	tags = {"gemstone", "crab", "afk", "timer", "dps", "transmog", "pet", "fun"}
 )
 public class BecomeCrabPlugin extends Plugin
@@ -38,6 +45,13 @@ public class BecomeCrabPlugin extends Plugin
 	private static final Pattern TOP_MESSAGE = Pattern.compile("^The top .*crab crushers? (?:was|were) (.+)$");
 	/** The shell can be mined for 90 seconds. */
 	private static final int WAY_OUT_TICKS = 150;
+	/** The crab needs about 18 seconds to reach the next spot. */
+	private static final int TRAVEL_TICKS = 30;
+	/** This long after you walk away, the live board ends by itself. */
+	private static final int AWAY_TICKS = 100;
+	private static final int BOARD_TICKS = 3;
+	private static final int BIG_CROWD = 20;
+	private static final int MAX_LEVEL = 99;
 	/** The Gemstone Crab plugin by GIM Serenity and Pino keeps its count here. */
 	private static final String OTHER_GROUP = "gemstonecrab";
 	private static final String OTHER_KILLS = "crabCount";
@@ -46,6 +60,7 @@ public class BecomeCrabPlugin extends Plugin
 	private static final String BIGGEST_HIT = "biggestHit";
 	private static final String BOARD = "board";
 	private static final String STYLE_KILLS = "kills_";
+	private static final String JOINED_BEFORE = "joinedBefore";
 
 	@Inject
 	private Client client;
@@ -67,13 +82,24 @@ public class BecomeCrabPlugin extends Plugin
 	private FightBox fightBox;
 	@Inject
 	private WayOutOverlay wayOut;
+	@Inject
+	private BoardBox boardBox;
+	@Inject
+	private PartyService party;
+	@Inject
+	private WSClient messages;
 
 	private final BurrowClock clock = new BurrowClock();
-	private final CrabCostume costume = new CrabCostume();
 	private final CrabTalk talk = new CrabTalk(new Random());
 	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private CrabRecords records = new CrabRecords();
-	private CrabPet pet;
+	private CrabCrowd crowd;
+	private CrabBoard live;
+	private List<Crabmate> ranking = Collections.emptyList();
+	private int lastNearTick;
+	private boolean wasNear;
+	private BecomeCrabScore lastScore;
+	private CrabStyle lastStyle = CrabStyle.ATTACK;
 	private CrabPanel panel;
 	private NavigationButton button;
 
@@ -83,7 +109,8 @@ public class BecomeCrabPlugin extends Plugin
 	private boolean warned;
 	private int attackers;
 	private int wayOutUntil;
-	private List<GameObject> tunnels = Collections.emptyList();
+	private List<GameObject> caves = Collections.emptyList();
+	private boolean cavesFound;
 
 	@Provides
 	BecomeCrabConfig config(ConfigManager manager)
@@ -94,13 +121,17 @@ public class BecomeCrabPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		pet = new CrabPet(client);
-		panel = new CrabPanel(itemManager);
+		crowd = new CrabCrowd(() -> new CrabPet(client));
+		live = new CrabBoard(partyLine(), new Random());
+		messages.registerMessage(BecomeCrabCard.class);
+		messages.registerMessage(BecomeCrabScore.class);
+		panel = new CrabPanel(itemManager, this::joinBoard, () -> clientThread.invoke(this::leaveBoard));
 		button = NavigationButton.builder().tooltip("Become Crab").priority(8).panel(panel)
 			.icon(ImageUtil.loadImageResource(BecomeCrabPlugin.class, "icon.png")).build();
 		toolbar.addNavigation(button);
 		overlayManager.add(fightBox);
 		overlayManager.add(wayOut);
+		overlayManager.add(boardBox);
 		clientThread.invoke(() ->
 		{
 			load();
@@ -119,15 +150,14 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		overlayManager.remove(fightBox);
 		overlayManager.remove(wayOut);
+		overlayManager.remove(boardBox);
 		toolbar.removeNavigation(button);
 		clientThread.invoke(() ->
 		{
-			pet.leave();
-			Player me = client.getLocalPlayer();
-			if (me != null)
-			{
-				costume.wear(me, CrabLook.HUMAN);
-			}
+			leaveBoard();
+			messages.unregisterMessage(BecomeCrabCard.class);
+			messages.unregisterMessage(BecomeCrabScore.class);
+			crowd.clear();
 			forgetPlace();
 		});
 	}
@@ -187,6 +217,7 @@ public class BecomeCrabPlugin extends Plugin
 			return;
 		}
 		int before = fight.biggestHit();
+		boolean record = hit.getAmount() > records.biggestHit && records.biggestHit > 0;
 		fight.myHit(client.getTickCount(), hit.getAmount());
 		if (hit.getAmount() > 0)
 		{
@@ -198,7 +229,11 @@ public class BecomeCrabPlugin extends Plugin
 			save(BIGGEST_HIT, records.biggestHit);
 			showRecords();
 		}
-		say(hit.getAmount() == 0 ? CrabTalk.Mood.MISS : before > 0 && hit.getAmount() > before ? CrabTalk.Mood.BIG_HIT : CrabTalk.Mood.CHAT);
+		if (talk.ready(client.getTickCount()))
+		{
+			say(record ? Collections.singletonList(CrabTalk.Mood.RECORD) : hit.getAmount() == 0 ? Collections.singletonList(CrabTalk.Mood.MISS)
+				: before > 0 && hit.getAmount() > before ? Collections.singletonList(CrabTalk.Mood.BIG_HIT) : moods(), hit.getAmount());
+		}
 	}
 
 	@Subscribe
@@ -254,11 +289,14 @@ public class BecomeCrabPlugin extends Plugin
 
 	private void burrowed()
 	{
-		say(CrabTalk.Mood.LEAVING);
+		say(Collections.singletonList(CrabTalk.Mood.LEAVING), 0);
 		notifier.notify(config.burrowed(), "The Gemstone Crab has burrowed!");
 		wayOutUntil = client.getTickCount() + WAY_OUT_TICKS;
-		tunnels = findTunnels();
 		CrabFight done = fight;
+		if (done != null && done.started())
+		{
+			lastScore = BecomeCrabScore.of(done, client.getTickCount());
+		}
 		fight = null;
 		if (done == null || !done.countsAsKill())
 		{
@@ -302,9 +340,9 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			endWayOut();
 		}
-		CrabLook look = look();
-		costume.wear(me, look);
-		pet.follow(me, look.pet);
+		findCaves();
+		updateBoard(me);
+		crowd.tick(client.getTopLevelWorldView().players(), looks(me));
 	}
 
 	private void watchCrab()
@@ -331,7 +369,18 @@ public class BecomeCrabPlugin extends Plugin
 	private void endWayOut()
 	{
 		wayOutUntil = 0;
-		tunnels = Collections.emptyList();
+	}
+
+	/** Looks for the cave once, when its box is about to show. */
+	private void findCaves()
+	{
+		int seconds = crab == null ? -1 : clock.secondsLeft();
+		boolean wanted = wayOutUntil > 0 || seconds >= 0 && seconds <= config.caveSeconds();
+		if (wanted != cavesFound)
+		{
+			caves = wanted ? searchCaves() : Collections.emptyList();
+			cavesFound = wanted;
+		}
 	}
 
 	// How you look
@@ -346,35 +395,203 @@ public class BecomeCrabPlugin extends Plugin
 		return CrabLook.at(trying == null ? records.kills : trying.kills, config.showPet(), config.showParts(), config.showBody());
 	}
 
+	/** Who looks like what: you, and the others on the board. */
+	private Map<String, CrabLook> looks(Player me)
+	{
+		Map<String, CrabLook> looks = new HashMap<>();
+		if (config.showOthers())
+		{
+			for (Crabmate mate : live.mates())
+			{
+				looks.put(mate.name, mate.look);
+			}
+		}
+		looks.put(Crabmate.cleanName(me.getName()), look());
+		return looks;
+	}
+
 	@Subscribe
 	public void onClientTick(ClientTick tick)
 	{
-		Player me = client.getLocalPlayer();
-		if (me != null)
-		{
-			pet.step(me);
-		}
+		crowd.step();
 	}
 
 	@Subscribe
 	public void onPlayerChanged(PlayerChanged event)
 	{
-		Player me = client.getLocalPlayer();
-		if (me != null && event.getPlayer() == me)
-		{
-			costume.refreshed(me);
-			costume.wear(me, look());
-		}
+		crowd.onChanged(event.getPlayer());
 	}
 
 	@Subscribe
 	public void onAnimationChanged(AnimationChanged event)
 	{
-		Player me = client.getLocalPlayer();
-		if (me != null && event.getActor() == me)
+		if (event.getActor() instanceof Player)
 		{
-			costume.onAnimation(me);
+			crowd.onAnimation((Player) event.getActor());
 		}
+	}
+
+	// The live board
+
+	private CrabBoard.Line partyLine()
+	{
+		return new CrabBoard.Line()
+		{
+			@Override
+			public String party()
+			{
+				return party.getPartyPassphrase();
+			}
+
+			@Override
+			public void change(String name)
+			{
+				party.changeParty(name);
+			}
+
+			@Override
+			public void send(PartyMessage message)
+			{
+				party.send(message);
+			}
+
+			@Override
+			public long me()
+			{
+				PartyMember me = party.getLocalMember();
+				return me == null ? 0 : me.getMemberId();
+			}
+		};
+	}
+
+	/** Called by the button, so on the Swing thread. */
+	private void joinBoard()
+	{
+		if (configManager.getConfiguration(BecomeCrabConfig.GROUP, JOINED_BEFORE) == null)
+		{
+			if (!panel.confirmJoin())
+			{
+				return;
+			}
+			configManager.setConfiguration(BecomeCrabConfig.GROUP, JOINED_BEFORE, true);
+		}
+		clientThread.invoke(() ->
+		{
+			if (atTheCrab() && client.getGameState() == GameState.LOGGED_IN)
+			{
+				live.join(client.getWorld());
+				showLive();
+			}
+		});
+	}
+
+	private void leaveBoard()
+	{
+		live.leave();
+		ranking = Collections.emptyList();
+		showLive();
+	}
+
+	private boolean atTheCrab()
+	{
+		return crab != null || wayOutUntil > 0;
+	}
+
+	private void updateBoard(Player me)
+	{
+		int tick = client.getTickCount();
+		boolean near = atTheCrab();
+		lastNearTick = near ? tick : lastNearTick;
+		if (live.joined() && tick - lastNearTick > AWAY_TICKS)
+		{
+			leaveBoard();
+			chat("You left the crab board, because you walked away from the crab.");
+			return;
+		}
+		if (live.joined())
+		{
+			if (fight != null)
+			{
+				lastScore = BecomeCrabScore.of(fight, tick);
+			}
+			BecomeCrabCard card = card(me);
+			live.tick(tick, card, lastScore);
+			if (tick % BOARD_TICKS == 0)
+			{
+				ranking = live.ranking(card, lastScore);
+				showLive();
+			}
+		}
+		else if (near != wasNear)
+		{
+			showLive();
+		}
+		wasNear = near;
+	}
+
+	private BecomeCrabCard card(Player me)
+	{
+		BecomeCrabCard card = new BecomeCrabCard();
+		card.name = Crabmate.cleanName(me.getName());
+		card.kills = records.kills;
+		// Your real form, never one you are only trying on.
+		card.look = CrabLook.at(records.kills, config.showPet(), config.showParts(), config.showBody()).code();
+		CrabStyle style = fight == null || fight.style() == null ? lastStyle : fight.style();
+		lastStyle = style;
+		card.style = style.ordinal();
+		card.level = client.getRealSkillLevel(style.skill());
+		card.gear = worn();
+		return card;
+	}
+
+	private void showLive()
+	{
+		CrabPanel.LiveView view = new CrabPanel.LiveView(atTheCrab(), live.joined(), client.getWorld(), ranking,
+			id -> itemManager.getItemComposition(id).getName());
+		CrabPanel target = panel;
+		SwingUtilities.invokeLater(() -> target.showLive(view));
+	}
+
+	// These come from RuneLite's party connection, not from the client thread.
+
+	@Subscribe
+	public void onBecomeCrabCard(BecomeCrabCard card)
+	{
+		clientThread.invoke(() -> live.onCard(card, client.getItemCount()));
+	}
+
+	@Subscribe
+	public void onBecomeCrabScore(BecomeCrabScore score)
+	{
+		clientThread.invoke(() -> live.onScore(score));
+	}
+
+	@Subscribe
+	public void onUserJoin(UserJoin event)
+	{
+		clientThread.invoke(() -> live.onJoin(client.getTickCount()));
+	}
+
+	@Subscribe
+	public void onUserPart(UserPart event)
+	{
+		clientThread.invoke(() -> live.onPart(event.getMemberId()));
+	}
+
+	@Subscribe
+	public void onPartyChanged(PartyChanged event)
+	{
+		String now = event.getPassphrase();
+		clientThread.invoke(() ->
+		{
+			boolean before = live.joined();
+			live.onPartyChanged(now);
+			if (before && !live.joined())
+			{
+				ranking = Collections.emptyList();
+				showLive();
+			}
+		});
 	}
 
 	// Coming and going
@@ -385,17 +602,16 @@ public class BecomeCrabPlugin extends Plugin
 		switch (event.getGameState())
 		{
 			case LOADING:
-				pet.leave();
-				tunnels = Collections.emptyList();
-				break;
-			case LOGGED_IN:
-				tunnels = wayOutUntil > 0 ? findTunnels() : tunnels;
+				crowd.petsLeave();
+				caves = Collections.emptyList();
+				cavesFound = false;
 				break;
 			case LOGIN_SCREEN:
 			case HOPPING:
 			case CONNECTION_LOST:
-				pet.leave();
+				crowd.clear();
 				forgetPlace();
+				leaveBoard();
 				lastXp.clear();
 				break;
 			default:
@@ -426,9 +642,12 @@ public class BecomeCrabPlugin extends Plugin
 		attackers = 0;
 		clock.restart();
 		endWayOut();
+		caves = Collections.emptyList();
+		cavesFound = false;
+		lastScore = null;
 	}
 
-	private List<GameObject> findTunnels()
+	private List<GameObject> searchCaves()
 	{
 		WorldView world = client.getTopLevelWorldView();
 		Set<GameObject> found = new LinkedHashSet<>();
@@ -495,9 +714,65 @@ public class BecomeCrabPlugin extends Plugin
 		SwingUtilities.invokeLater(() -> target.show(view));
 	}
 
-	private void say(CrabTalk.Mood mood)
+	/** What the crab could talk about right now. */
+	private List<CrabTalk.Mood> moods()
 	{
-		String line = crab == null || !config.trashTalk() ? null : talk.say(client.getTickCount(), mood);
+		List<CrabTalk.Mood> moods = new ArrayList<>(Arrays.asList(CrabTalk.Mood.CHAT, CrabTalk.Mood.CHAT, CrabTalk.Mood.WEAPON, CrabTalk.Mood.LEVEL));
+		CrabStyle style = fight.style();
+		moods.add(style == CrabStyle.RANGED ? CrabTalk.Mood.RANGED : style == CrabStyle.MAGIC ? CrabTalk.Mood.MAGIC : CrabTalk.Mood.MELEE);
+		if (attackers <= 1 || attackers >= BIG_CROWD)
+		{
+			moods.add(attackers <= 1 ? CrabTalk.Mood.ALONE : CrabTalk.Mood.CROWD);
+		}
+		if (!ranking.isEmpty() && ranking.get(0).id != 0)
+		{
+			moods.add(CrabTalk.Mood.BOARD);
+		}
+		if (CrabForm.CLAW.unlockedAt(records.kills))
+		{
+			moods.add(CrabTalk.Mood.HALF_CRAB);
+		}
+		return moods;
+	}
+
+	private Map<String, String> facts(int hit)
+	{
+		Map<String, String> facts = new HashMap<>();
+		facts.put("players", String.valueOf(attackers));
+		facts.put("kills", String.format("%,d", records.kills));
+		facts.put("hit", String.valueOf(hit));
+		Player me = client.getLocalPlayer();
+		if (me != null && me.getName() != null)
+		{
+			facts.put("name", Crabmate.cleanName(me.getName()));
+		}
+		CrabStyle style = fight == null ? null : fight.style();
+		if (style != null)
+		{
+			int level = client.getRealSkillLevel(style.skill());
+			facts.put("style", style.title);
+			facts.put("level", String.valueOf(level));
+			if (level < MAX_LEVEL)
+			{
+				facts.put("left", String.valueOf(MAX_LEVEL - level));
+			}
+		}
+		ItemContainer worn = client.getItemContainer(InventoryID.WORN);
+		Item weapon = worn == null ? null : worn.getItem(EquipmentInventorySlot.WEAPON.getSlotIdx());
+		if (weapon != null && weapon.getId() > 0)
+		{
+			facts.put("weapon", itemManager.getItemComposition(weapon.getId()).getName());
+		}
+		if (!ranking.isEmpty())
+		{
+			facts.put("top", ranking.get(0).name);
+		}
+		return facts;
+	}
+
+	private void say(List<CrabTalk.Mood> moods, int hit)
+	{
+		String line = crab == null || !config.trashTalk() ? null : talk.say(client.getTickCount(), moods, facts(hit));
 		if (line != null)
 		{
 			crab.setOverheadText(line);
@@ -547,8 +822,34 @@ public class BecomeCrabPlugin extends Plugin
 		return wayOutUntil > 0 ? shell : null;
 	}
 
-	List<GameObject> tunnels()
+	int shellSeconds()
 	{
-		return tunnels;
+		return seconds(wayOutUntil - client.getTickCount());
+	}
+
+	List<GameObject> caves()
+	{
+		return caves;
+	}
+
+	String caveText()
+	{
+		if (wayOutUntil == 0)
+		{
+			return "Burrows in " + FightBox.time(Math.max(0, clock.secondsLeft()));
+		}
+		int travel = seconds(wayOutUntil - WAY_OUT_TICKS + TRAVEL_TICKS - client.getTickCount());
+		return travel > 0 ? "Next crab in " + FightBox.time(travel) : "Go!";
+	}
+
+	private static int seconds(int ticks)
+	{
+		return Math.max(0, (int) Math.round(ticks * 0.6));
+	}
+
+	/** The live board, or an empty list when you are not on it. */
+	List<Crabmate> ranking()
+	{
+		return ranking;
 	}
 }

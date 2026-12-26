@@ -30,6 +30,10 @@ if [[ -z "$test_home" || "$test_home" == "$HOME" ]]; then
 	exit 1
 fi
 
+if ! git -C "$here" pull --ff-only --quiet; then
+	echo "Could not get the newest version, starting the one you have."
+fi
+echo "Version:      $(git -C "$here" log -1 --format='%h %s')"
 echo "Java:         $java_home"
 echo "Test profile: $test_home"
 echo "Starting. The first time takes a few minutes."

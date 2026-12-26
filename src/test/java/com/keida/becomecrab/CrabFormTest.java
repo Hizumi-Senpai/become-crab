@@ -62,4 +62,24 @@ public class CrabFormTest
 			assertEquals(form, BecomeCrabConfig.TryOn.valueOf(form.name()).form);
 		}
 	}
+
+	@Test
+	public void looksSurviveBeingSent()
+	{
+		for (int kills : new int[]{0, 10, 50, 100, 250, 500, 1_000, 10_000})
+		{
+			for (int off = 0; off < 8; off++)
+			{
+				CrabLook look = CrabLook.at(kills, (off & 1) == 0, (off & 2) == 0, (off & 4) == 0);
+				CrabLook sent = CrabLook.fromCode(look.code());
+				assertEquals(look.pet, sent.pet);
+				assertEquals(look.body, sent.body);
+				assertEquals(look.claw, sent.claw);
+				assertEquals(look.helmet, sent.helmet);
+				assertEquals(look.human(), sent.human());
+			}
+		}
+		assertTrue(CrabLook.fromCode(0).human());
+		assertNull("a claw is not a pet", CrabLook.fromCode(CrabForm.CLAW.ordinal() + 1).pet);
+	}
 }

@@ -32,3 +32,38 @@ LEAVING|Catch me if you can, slowpoke.
 LEAVING|Clean up my shell, would you?
 LEAVING|Same time in eighteen seconds?
 LEAVING|I left you some gems. You are welcome.
+MELEE|Personal space! You are standing in my legs.
+MELEE|Up close I can see the fear. And the acne.
+MELEE|You swing like you are chopping a tree.
+MELEE|I trained {style} once. Then I got bored and grew gems.
+RANGED|Shooting me from over there? Come here and say that.
+RANGED|You are going to pick those up, right?
+RANGED|I am the size of a house. Aiming is cheating.
+RANGED|Afraid of a little pinch?
+MAGIC|Ooh, sparkles. I have those too.
+MAGIC|Do you have any idea what those runes cost?
+MAGIC|You smell like a wizard. It is not a compliment.
+MAGIC|Is that magic, or did you sneeze?
+WEAPON|{weapon}? Bold choice. Wrong, but bold.
+WEAPON|My dentist also uses the {weapon}.
+WEAPON|Did the {weapon} come with instructions?
+WEAPON|I ate the last {weapon} that came near me.
+LEVEL|Level {level} {style}? I expected more.
+LEVEL|Only {left} more levels to 99. No pressure.
+LEVEL|{name}, level {level}. I have met tougher seaweed.
+ALONE|Just you and me, {name}. Awkward.
+ALONE|Nobody else came? I wonder why.
+ALONE|Alone at last. Tell me about your clan.
+CROWD|{players} of you and I am still fine.
+CROWD|So many fans today!
+CROWD|One at a time, please. There is a line.
+BOARD|{top} hits harder than you. Just saying.
+BOARD|Have you thought about asking {top} for tips?
+BOARD|Look at {top} go! Oh, you are here too.
+HALF_CRAB|Nice claw. It suits you, cousin.
+HALF_CRAB|You are {kills} crabs in. There is no going back.
+HALF_CRAB|Does your mother know you are turning into this?
+HALF_CRAB|Welcome to the family. Please stop hitting me.
+RECORD|{hit}?! That is your best ever. I am almost proud.
+RECORD|New record. I will tell my grandkids about that one.
+RECORD|{hit} damage! Okay {name}, we get it.

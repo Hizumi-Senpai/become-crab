@@ -5,18 +5,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 /** What the crab says to you, and when. Lines live in trash-talk.txt. */
 final class CrabTalk
 {
 	enum Mood
 	{
-		CHAT, MISS, BIG_HIT, LEAVING
+		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, BOARD, HALF_CRAB, MISS, BIG_HIT, RECORD, LEAVING
 	}
 
 	private static final int QUIET_TICKS = 50;
@@ -52,22 +48,38 @@ final class CrabTalk
 		}
 	}
 
-	/** A line for this moment, or null when the crab is keeping quiet. */
-	String say(int tick, Mood mood)
+	/** True when it is time to say something. */
+	boolean ready(int tick)
 	{
-		if (tick < nextTick && mood != Mood.LEAVING)
+		return tick >= nextTick;
+	}
+
+	/**
+	 * A line that fits one of these moods. Words in {braces} are filled in from
+	 * the facts, and lines that need a missing fact are skipped.
+	 */
+	String say(int tick, List<Mood> moods, Map<String, String> facts)
+	{
+		List<String> choices = new ArrayList<>();
+		for (String line : lines.get(moods.get(random.nextInt(moods.size()))))
+		{
+			String filled = line;
+			for (Map.Entry<String, String> fact : facts.entrySet())
+			{
+				filled = filled.replace("{" + fact.getKey() + "}", fact.getValue());
+			}
+			if (filled.indexOf('{') < 0 && !filled.equals(last))
+			{
+				choices.add(filled);
+			}
+		}
+		if (choices.isEmpty())
 		{
 			return null;
 		}
-		List<String> choices = lines.get(mood);
-		String line = choices.get(random.nextInt(choices.size()));
-		if (line.equals(last))
-		{
-			line = choices.get((choices.indexOf(line) + 1) % choices.size());
-		}
-		last = line;
+		last = choices.get(random.nextInt(choices.size()));
 		nextTick = tick + QUIET_TICKS + random.nextInt(EXTRA_QUIET_TICKS);
-		return line;
+		return last;
 	}
 
 	void hush(int untilTick)
