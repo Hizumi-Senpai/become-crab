@@ -1,0 +1,33 @@
+# Third-party notices
+
+Parts of this plugin follow the approach of these BSD-2-Clause RuneLite plugins:
+
+- **NPC Morph** (https://github.com/osrssniffin/npc-morph): showing the player as an NPC and putting the normal animations back. Copyright (c) 2026, NPC Morph contributors
+- **AFK Companion** (https://github.com/K0KS13/afk-companion): reading the burrow time from the health bar. Copyright (c) 2026, Jaka
+
+Reading the crab count of **Gemstone Crab** (https://github.com/ShaneeexD/GemstoneCrabTimer) follows the idea of **Gemstone Crab KC** (https://github.com/LuluMoxie/gemstone-crab-kc-plugin). Both are BSD-2-Clause. No code was copied from them.
+
+## BSD 2-Clause License
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+RuneScape and its models, items and animations belong to Jagex. This plugin contains no game files.
