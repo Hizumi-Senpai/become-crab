@@ -44,10 +44,13 @@ import javax.swing.JSlider;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
+import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.NPC;
+import net.runelite.api.Perspective;
 import net.runelite.api.Player;
+import net.runelite.api.Point;
 import net.runelite.api.events.GameTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.Subscribe;
@@ -78,6 +81,9 @@ public class ClipRecorderPlugin extends Plugin
 	private static final float QUALITY = 0.85f;
 	/** More pictures than this waiting means the computer can not keep up, so some are skipped. */
 	private static final int MOST_WAITING = 10;
+	/** How much more the frame looks at him than at you. */
+	private static final double HIS_PART = 0.65;
+	private static final double LOST = 0.12;
 	private static final int LEAD_IN = 1_000;
 	/** This much from before a moment is always kept, so the start is never missed. */
 	private static final int BEFORE = 3;
@@ -113,6 +119,7 @@ public class ClipRecorderPlugin extends Plugin
 		{
 			if (showFrame.isSelected() && filming == null)
 			{
+				aim();
 				Rectangle box = box(client.getCanvasWidth(), client.getCanvasHeight());
 				graphics.setColor(Color.RED);
 				graphics.draw(box);
@@ -173,6 +180,9 @@ public class ClipRecorderPlugin extends Plugin
 	private volatile long end;
 	private long nextFrame;
 	private String lastLine;
+	/** Where the middle of the frame is, as a part of the screen. */
+	private volatile double aimX = 0.5;
+	private volatile double aimY = 0.5;
 	/** Only touched by the worker. */
 	private final Deque<Picture> pictures = new ArrayDeque<>();
 
@@ -212,15 +222,15 @@ public class ClipRecorderPlugin extends Plugin
 		panel.setLayout(new BorderLayout(0, 10));
 		panel.setBorder(new EmptyBorder(10, 10, 10, 10));
 		status = new JLabel();
-		size = new JSlider(30, 100, 60);
-		showFrame = new JCheckBox("Red frame to aim (pauses)", false);
+		size = new JSlider(25, 100, 40);
+		showFrame = new JCheckBox("Show the frame (pauses)", false);
 		auto = new JCheckBox("Film by itself", true);
 		list = new JPanel();
 		list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
 		JPanel options = new JPanel(new GridLayout(0, 1, 0, 4));
 		options.add(auto);
 		options.add(showFrame);
-		options.add(new JLabel("How much of the screen to film:"));
+		options.add(new JLabel("Size of the frame (small = bigger text):"));
 		options.add(size);
 		JButton free = new JButton("Film 10 seconds of anything");
 		free.addActionListener(event -> clientThread.invoke(() -> film(new Shot("free", "Anything", "", 10, 1, () -> false, null), 0)));
@@ -232,7 +242,7 @@ public class ClipRecorderPlugin extends Plugin
 		panel.add(list, BorderLayout.CENTER);
 		makeList();
 		count();
-		say("Aim with the red frame, turn it off again, and just play. Each moment gets filmed and ticked off.");
+		say("The frame follows the crab by itself. Just play. Each moment gets filmed and ticked off.");
 		return panel;
 	}
 
@@ -534,6 +544,7 @@ public class ClipRecorderPlugin extends Plugin
 			return;
 		}
 		nextFrame = Math.max(nextFrame + SECOND / FPS, now - SECOND / FPS);
+		aim();
 		if (waiting.get() < MOST_WAITING)
 		{
 			waiting.incrementAndGet();
@@ -593,13 +604,47 @@ public class ClipRecorderPlugin extends Plugin
 		count();
 	}
 
-	/** The middle of the screen, away from the chat box and the inventory. */
+	/** Points the frame at the crab and you. It holds still while filming, unless they get out of sight. Client thread. */
+	private void aim()
+	{
+		Player me = client.getLocalPlayer();
+		if (me == null)
+		{
+			return;
+		}
+		NPC other = crab().crabHere() ? (NPC) get("crab") : talking() ? (NPC) get("talker") : null;
+		Point you = onScreen(me);
+		Point him = other == null ? you : onScreen(other);
+		if (you == null || him == null)
+		{
+			return;
+		}
+		double x = (him.getX() * HIS_PART + you.getX() * (1 - HIS_PART)) / client.getCanvasWidth();
+		double y = (him.getY() * HIS_PART + you.getY() * (1 - HIS_PART)) / client.getCanvasHeight();
+		boolean lost = Math.hypot(x - aimX, y - aimY) > LOST;
+		if (filming == null || lost)
+		{
+			double speed = filming == null ? 0.15 : 0.05;
+			aimX += (x - aimX) * speed;
+			aimY += (y - aimY) * speed;
+		}
+	}
+
+	private Point onScreen(Actor actor)
+	{
+		// A bit above the middle of the body, so the words above it fit too.
+		return Perspective.localToCanvas(client, actor.getLocalLocation(), client.getTopLevelWorldView().getPlane(), actor.getLogicalHeight() * 2 / 3);
+	}
+
+	/** What to cut out of a screen of this size. */
 	private Rectangle box(int width, int height)
 	{
 		int high = height * size.getValue() / 100;
 		int wide = Math.min(width, high * WIDTH / HEIGHT);
 		high = wide * HEIGHT / WIDTH;
-		return new Rectangle((width - wide) / 2, (height - high) / 2, wide, high);
+		int x = (int) (aimX * width) - wide / 2;
+		int y = (int) (aimY * height) - high / 2;
+		return new Rectangle(Math.max(0, Math.min(width - wide, x)), Math.max(0, Math.min(height - high, y)), wide, high);
 	}
 
 	private void keep(Image image, long time, long oldest)
