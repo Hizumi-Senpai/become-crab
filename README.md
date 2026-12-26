@@ -10,13 +10,14 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 - **Your totals:** crabs, XP, top 3 finishes, shells and every gem you mined
 - **Personal leaderboard** of your ten best crabs. Click one to see the style, level and gear you used
 - **Trash talk** from the crab, about your gear, your misses, the last winner and the arrows on the ground. Also in your chat box
+- **Talks:** you and the crab chat now and then, and what you say changes as you turn into a crab
 - **Summon the crab:** when it climbs out, you raise your arms and chant "Crab! Crab! Crab!", and it answers. The players around you raise their arms too. This only shows on your screen and is never really said
 - **Family reunion:** when you are a Gemstone Crab, the big one recognizes its child
 - **Crab forms** as your crab count goes up:
 
 | Crabs | Form |
 | ---: | --- |
-| 1 | Crab dance, and a taste of all the others |
+| 1 | The pinch, and a taste of all the others |
 | 10 | Baby crab pet |
 | 50 | Crab claw |
 | 100 | Crab helmet |
@@ -24,6 +25,8 @@ A RuneLite plugin for the Gemstone Crab. Fight it long enough and you turn into 
 | 500 | Rainbow crab pet |
 | 1,000 | Full crab |
 | 10,000 | Gemstone Crab |
+
+Each form unlocks a piece of the story. Click a form in the side panel to read it.
 
 **Try a form** in the settings shows any form early. Only you can see how you look.
 

@@ -1,22 +1,24 @@
 package com.keida.becomecrab;
 
 /**
- * What happens to you after your very first crab: for a few seconds you turn
- * into every form you could unlock, one after the other. Counts in game ticks.
+ * What happens to you after your very first crab: it pinches you, and for a few
+ * seconds you turn into the forms you could unlock, one after the other. Counts in game ticks.
  */
 final class WelcomeShow
 {
 	/** From which tick you look like what, and what you say about it. */
 	private enum Scene
 	{
-		PINCHY(1, null, "Why do I feel so pinchy?"),
-		BABY_CRAB(4, CrabForm.BABY_CRAB, "Aww, hello little guy!"),
-		CLAW(7, CrabForm.CLAW, "Wait... my hand!"),
-		HELMET(10, CrabForm.HELMET, "I can see behind me!"),
-		RAINBOW_CRAB(12, CrabForm.RAINBOW_CRAB, null),
-		FULL_CRAB(14, CrabForm.FULL_CRAB, "I can only walk sideways!"),
-		GEMSTONE_CRAB(18, CrabForm.GEMSTONE_CRAB, "I AM THE CRAB!"),
-		HUMAN(24, null, "Crab! Crab! Crab!");
+		OUCH(2, null, "OW! It pinched me!"),
+		BRAVE(5, null, "It is only a small pinch. I am fine."),
+		PINCHY(8, null, "Why do I feel so pinchy?"),
+		BABY_CRAB(11, CrabForm.BABY_CRAB, "Aww, hello little guy!"),
+		CLAW(13, CrabForm.CLAW, "Wait... my hand!"),
+		HELMET(16, CrabForm.HELMET, "I can see behind me!"),
+		RAINBOW_CRAB(18, CrabForm.RAINBOW_CRAB, null),
+		FULL_CRAB(20, CrabForm.FULL_CRAB, "I can only walk sideways!"),
+		GEMSTONE_CRAB(23, CrabForm.GEMSTONE_CRAB, "I AM THE CRAB!"),
+		HUMAN(27, null, "What... was THAT?!");
 
 		final int from;
 		final CrabForm form;
@@ -67,6 +69,12 @@ final class WelcomeShow
 	CrabForm form()
 	{
 		return scene == null ? null : scene.form;
+	}
+
+	/** True at the tick the pinch hurts. */
+	boolean hurts()
+	{
+		return scene == Scene.OUCH && tick - 1 == Scene.OUCH.from;
 	}
 
 	/** What you say at this tick, or null. */

@@ -86,6 +86,16 @@ final class CrabCostume
 		player.setAnimationFrame(0);
 	}
 
+	/** That hurt. */
+	static void flinch(Player player)
+	{
+		if (player.getAnimation() == NONE)
+		{
+			player.setAnimation(AnimationID.HUMAN_UNARMEDBLOCK);
+			player.setAnimationFrame(0);
+		}
+	}
+
 	/** The game's own crab dance. Returns false while you are busy or walking, so try again later. */
 	static boolean dance(Player player)
 	{

@@ -62,6 +62,8 @@ class CrabPanel extends PluginPanel
 
 	private final JPanel mine = column();
 	private final ItemManager items;
+	/** The form whose story is open, or null. */
+	private CrabForm openForm;
 	/** The board row that is open, by place, or 0. */
 	private int open;
 
@@ -85,9 +87,9 @@ class CrabPanel extends PluginPanel
 		return column;
 	}
 
-	private static void onClick(JPanel row, Runnable action)
+	private static void onClick(JPanel row, String hint, Runnable action)
 	{
-		row.setToolTipText("Click to see the gear");
+		row.setToolTipText(hint);
 		row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 		row.addMouseListener(new MouseAdapter()
 		{
@@ -109,14 +111,27 @@ class CrabPanel extends PluginPanel
 		mine.removeAll();
 		mine.add(count(view));
 		mine.add(Box.createVerticalStrut(12));
-		mine.add(text("Crab forms", GOLD, true));
+		mine.add(text("Crab forms and their story", GOLD, true));
 		mine.add(Box.createVerticalStrut(4));
 		for (CrabForm form : CrabForm.values())
 		{
 			boolean done = form.unlockedAt(view.kills);
 			JPanel row = row(form.title, String.format("%,d", form.kills), done ? DONE : SOFT);
-			row.setToolTipText(done ? form.story : String.format("%,d more crabs", form.kills - view.kills));
 			mine.add(row);
+			if (!done)
+			{
+				row.setToolTipText(String.format("%,d more crabs", form.kills - view.kills));
+				continue;
+			}
+			onClick(row, "Click to read the story", () ->
+			{
+				openForm = openForm == form ? null : form;
+				show(view);
+			});
+			if (openForm == form)
+			{
+				mine.add(story(form));
+			}
 		}
 		mine.add(Box.createVerticalStrut(12));
 		mine.add(text("Your records", GOLD, true));
@@ -147,6 +162,17 @@ class CrabPanel extends PluginPanel
 		mine.repaint();
 	}
 
+	private static JPanel story(CrabForm form)
+	{
+		JPanel card = new JPanel(new BorderLayout());
+		card.setBackground(ColorScheme.DARKER_GRAY_COLOR);
+		card.setBorder(new EmptyBorder(2, 8, 8, 8));
+		card.setAlignmentX(LEFT_ALIGNMENT);
+		card.add(text(wide(form.story + "<br><br>" + form.lore), SOFT, false));
+		card.setMaximumSize(new Dimension(Integer.MAX_VALUE, card.getPreferredSize().height));
+		return card;
+	}
+
 	private void addGems(View view)
 	{
 		int tries = view.shells + view.failedShells;
@@ -173,7 +199,7 @@ class CrabPanel extends PluginPanel
 	{
 		CrabRun run = view.board.get(place - 1);
 		JPanel row = row(place + ".  " + String.format("%.1f", run.dps) + " DPS", run.style.title + " " + run.level, place == 1 ? GOLD : Color.WHITE);
-		onClick(row, () ->
+		onClick(row, "Click to see the gear", () ->
 		{
 			open = open == place ? 0 : place;
 			show(view);

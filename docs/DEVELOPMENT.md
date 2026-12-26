@@ -14,13 +14,14 @@
 | `CrabFight`, `BurrowClock` | One crab: damage and time left |
 | `OldCounts` | Brings over totals from the Gemstone Crab and Gemstone Crab KC plugins, read only |
 | `CrabRecords`, `CrabRun`, `CrabStyle` | What is saved per character |
-| `CrabForm`, `CrabLook` | The forms, and which parts show |
+| `CrabForm`, `CrabLook` | The forms with their story, and which parts show |
 | `CrabCostume` | Claw, helmet and full crab, by changing the player |
 | `WelcomeShow` | The forms you flash through after your first crab |
 | `CrabWalk` | The Gemstone Crab's walk, which the game does not have |
 | `CrabPet`, `BigCrab`, `CrabModels`, `CrabMoves` | Crabs drawn by the plugin: the pets and the Gemstone Crab body. `CrabMoves` resizes each frame after it is posed, never before |
 | `CrabCrowd` | Puts a form on a player and takes it off again |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
+| `CrabChats`, `crab-chats.txt` | Talks between you and the crab, by crab count |
 | `FightBox`, `WayOutOverlay`, `CrabPanel` | What you see |
 
 ## Not proven in the game yet

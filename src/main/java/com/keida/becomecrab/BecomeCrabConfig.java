@@ -28,7 +28,7 @@ public interface BecomeCrabConfig extends Config
 
 	enum TryOn
 	{
-		OFF(null), DANCE(CrabForm.DANCE), BABY_CRAB(CrabForm.BABY_CRAB), CLAW(CrabForm.CLAW), HELMET(CrabForm.HELMET), BLUE_CRAB(CrabForm.BLUE_CRAB),
+		OFF(null), PINCH(CrabForm.PINCH), BABY_CRAB(CrabForm.BABY_CRAB), CLAW(CrabForm.CLAW), HELMET(CrabForm.HELMET), BLUE_CRAB(CrabForm.BLUE_CRAB),
 		RAINBOW_CRAB(CrabForm.RAINBOW_CRAB), FULL_CRAB(CrabForm.FULL_CRAB), GEMSTONE_CRAB(CrabForm.GEMSTONE_CRAB);
 
 		final CrabForm form;
@@ -41,7 +41,7 @@ public interface BecomeCrabConfig extends Config
 		@Override
 		public String toString()
 		{
-			return this == DANCE ? "First crab show" : form == null ? "Off" : form.title;
+			return this == PINCH ? "First crab show" : form == null ? "Off" : form.title;
 		}
 	}
 
@@ -177,7 +177,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "chants", name = "Talk back", description = "You summon the crab with your arms up when it rises, and answer it as a Gemstone Crab. Only on your screen, nothing is really said.", position = 2, section = FUN)
+	@ConfigItem(keyName = "chants", name = "Talk back", description = "You chat with the crab, and summon it with your arms up when it rises. Only on your screen, nothing is really said.", position = 2, section = FUN)
 	default boolean chants()
 	{
 		return true;
@@ -189,7 +189,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "dance", name = "Victory dance", description = "You do the crab dance after each crab that counts. Only on your screen.", position = 4, section = FUN)
+	@ConfigItem(keyName = "dance", name = "Victory dance", description = "You do the crab dance when you reach a new form, and every 100 crabs. Only on your screen.", position = 4, section = FUN)
 	default boolean dance()
 	{
 		return true;
