@@ -172,3 +172,17 @@ HALF_CRAB|The pinch is working. Slowly, but it is working.
 HALF_CRAB|I remember my first claw. I cried. Then I pinched someone.
 FULL_CRAB|So you finished the hard part. Now comes the shiny part.
 FULL_CRAB|You still use a weapon? Old habits, I suppose.
+GARY|Is that... Uncle Gary on your head?
+GARY|Take Uncle Gary off your head. Please.
+GARY|Uncle Gary always said he would travel.
+GARY|Hello, Uncle Gary. ...He is still mad at me.
+RAVE|You know the dance?! EVERYBODY!
+RAVE|Finally! A person of culture. Everybody, sideways!
+RAVE|Left! Left! Left! There is no right!
+NIGHT|It is {time}. Go to bed. I will still be here.
+NIGHT|Who fights a crab at {time}? Are you okay?
+NIGHT|Shh. It is {time}. The rocks are sleeping.
+CRABMAS|Merry Crabmas! You got me... damage. Again.
+CRABMAS|All I want for Crabmas is a day off.
+CRABMAS|Crabmas is about family. And pinching.
+ALONE|Finally, some quiet. Do not make it weird.

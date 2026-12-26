@@ -40,7 +40,7 @@ final class BigCrab
 		{
 			return;
 		}
-		Model model = CrabModels.load(client, CrabForm.GEMSTONE_CRAB);
+		Model model = CrabModels.load(client, CrabForm.GEMSTONE_CRAB, PetColor.NORMAL);
 		if (model == null)
 		{
 			return;

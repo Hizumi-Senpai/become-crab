@@ -12,7 +12,7 @@ final class CrabTalk
 {
 	enum Mood
 	{
-		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, LAST_WINNER, RICH, HALF_CRAB, FULL_CRAB, SON,
+		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, LAST_WINNER, RICH, GARY, RAVE, NIGHT, CRABMAS, HALF_CRAB, FULL_CRAB, SON,
 		MISS, BIG_HIT, RECORD, LEAVING, RISING,
 		/** Goodbye to someone who just beat their first crab, and to someone who just reached a new form. */
 		WELCOME, PINCH,
