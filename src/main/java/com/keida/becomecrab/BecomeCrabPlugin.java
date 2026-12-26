@@ -15,6 +15,8 @@ import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.Notifier;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.callback.RenderCallback;
+import net.runelite.client.callback.RenderCallbackManager;
 import net.runelite.client.chat.ChatColorType;
 import net.runelite.client.chat.ChatMessageBuilder;
 import net.runelite.client.chat.ChatMessageManager;
@@ -102,6 +104,8 @@ public class BecomeCrabPlugin extends Plugin
 	private PartyService party;
 	@Inject
 	private WSClient messages;
+	@Inject
+	private RenderCallbackManager drawing;
 
 	private final BurrowClock clock = new BurrowClock();
 	private final Random random = new Random();
@@ -109,6 +113,15 @@ public class BecomeCrabPlugin extends Plugin
 	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private CrabRecords records = new CrabRecords();
 	private CrabCrowd crowd;
+	/** Hides the body under a Gemstone Crab, but keeps its health bar and hits. */
+	private final RenderCallback hider = new RenderCallback()
+	{
+		@Override
+		public boolean addEntity(Renderable thing, boolean ui)
+		{
+			return ui || !crowd.hides(thing);
+		}
+	};
 	private CrabBoard live;
 	private List<Crabmate> ranking = Collections.emptyList();
 	private int lastNearTick;
@@ -142,7 +155,8 @@ public class BecomeCrabPlugin extends Plugin
 	@Override
 	protected void startUp()
 	{
-		crowd = new CrabCrowd(() -> new CrabPet(client));
+		crowd = new CrabCrowd(client);
+		drawing.register(hider);
 		live = new CrabBoard(partyLine(), new Random());
 		messages.registerMessage(BecomeCrabCard.class);
 		messages.registerMessage(BecomeCrabScore.class);
@@ -179,6 +193,7 @@ public class BecomeCrabPlugin extends Plugin
 			messages.unregisterMessage(BecomeCrabCard.class);
 			messages.unregisterMessage(BecomeCrabScore.class);
 			crowd.clear();
+			drawing.unregister(hider);
 			forgetPlace();
 		});
 	}
@@ -424,7 +439,7 @@ public class BecomeCrabPlugin extends Plugin
 		findCaves();
 		updateBoard(me);
 		chant();
-		crowd.tick(client.getTopLevelWorldView().players(), looks(me));
+		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize());
 	}
 
 	private void watchCrab()
@@ -688,7 +703,7 @@ public class BecomeCrabPlugin extends Plugin
 		switch (event.getGameState())
 		{
 			case LOADING:
-				crowd.petsLeave();
+				crowd.worldChanges();
 				caves = Collections.emptyList();
 				cavesFound = false;
 				break;

@@ -3,7 +3,6 @@ package com.keida.becomecrab;
 import net.runelite.api.*;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.AnimationID;
-import net.runelite.api.gameval.NpcID;
 
 /** The crab that follows you. It is drawn on your screen only. Client thread only. */
 final class CrabPet
@@ -18,6 +17,7 @@ final class CrabPet
 	private final Client client;
 	private RuneLiteObject crab;
 	private CrabForm kind;
+	private int percent;
 	private boolean walking;
 	private LocalPoint myTile;
 	private LocalPoint goal;
@@ -28,7 +28,7 @@ final class CrabPet
 	}
 
 	/** Once per game tick: go to the tile you just left. */
-	void follow(Player me, CrabForm wanted)
+	void follow(Player me, CrabForm wanted, int sizePercent)
 	{
 		LocalPoint tile = LocalPoint.fromWorld(client, me.getWorldLocation());
 		if (wanted == null || tile == null || !me.getWorldView().isTopLevel())
@@ -36,18 +36,29 @@ final class CrabPet
 			leave();
 			return;
 		}
-		if (crab == null || kind != wanted)
+		int wantedPercent = size(wanted) * sizePercent / 100;
+		Model model = null;
+		if (crab == null || kind != wanted || percent != wantedPercent)
 		{
-			leave();
-			Model model = model(wanted);
+			model = CrabModels.load(client, wanted, wantedPercent);
 			if (model == null)
 			{
 				return; // Not loaded yet, try again next tick.
 			}
+			kind = wanted;
+			percent = wantedPercent;
+		}
+		if (crab != null && model != null)
+		{
+			crab.setModel(model);
+			crab.setRadius(radius());
+		}
+		if (crab == null)
+		{
 			crab = client.createRuneLiteObject();
 			crab.setModel(model);
+			crab.setRadius(radius());
 			crab.setShouldLoop(true);
-			kind = wanted;
 			goal = new LocalPoint(tile.getX() - TILE, tile.getY(), tile.getWorldView());
 			crab.setLocation(goal, client.getTopLevelWorldView().getPlane());
 			crab.setAnimation(client.loadAnimation(AnimationID.HUNTING_CRAB_READY));
@@ -104,6 +115,11 @@ final class CrabPet
 		walking = false;
 	}
 
+	private int radius()
+	{
+		return Math.max(TILE / 2, TILE / 2 * percent / 100);
+	}
+
 	private void turnTo(int dx, int dy)
 	{
 		if (dx != 0 || dy != 0)
@@ -134,34 +150,9 @@ final class CrabPet
 		return Math.max(-most, Math.min(most, value));
 	}
 
-	private Model model(CrabForm form)
+	/** How big each pet is, in percent of the game's own crab. */
+	private static int size(CrabForm form)
 	{
-		int id = form == CrabForm.RAINBOW_CRAB ? NpcID.RAINBOW_CRAB_A : form == CrabForm.BLUE_CRAB ? NpcID.BLUE_CRAB : NpcID.RED_CRAB;
-		int size = form == CrabForm.BABY_CRAB ? 60 : form == CrabForm.BLUE_CRAB ? 80 : 100;
-		NPCComposition crab = client.getNpcDefinition(id);
-		int[] ids = crab == null ? null : crab.getModels();
-		if (ids == null || ids.length == 0)
-		{
-			return null;
-		}
-		ModelData[] parts = new ModelData[ids.length];
-		for (int i = 0; i < ids.length; i++)
-		{
-			parts[i] = client.loadModelData(ids[i]);
-			if (parts[i] == null)
-			{
-				return null;
-			}
-		}
-		// Loaded models are shared with the game, so change a copy.
-		ModelData model = (parts.length == 1 ? parts[0] : client.mergeModels(parts)).shallowCopy().cloneVertices().cloneColors();
-		short[] from = crab.getColorToReplace();
-		short[] to = crab.getColorToReplaceWith();
-		for (int i = 0; from != null && to != null && i < from.length; i++)
-		{
-			model.recolor(from[i], to[i]);
-		}
-		int wide = crab.getWidthScale() * size / 100;
-		return model.scale(wide, crab.getHeightScale() * size / 100, wide).light();
+		return form == CrabForm.RAINBOW_CRAB ? 180 : form == CrabForm.BLUE_CRAB ? 150 : 120;
 	}
 }

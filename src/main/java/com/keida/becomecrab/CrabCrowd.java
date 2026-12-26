@@ -3,7 +3,7 @@ package com.keida.becomecrab;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.function.Supplier;
+import net.runelite.api.Client;
 import net.runelite.api.Player;
 
 /** Everyone who looks like a crab on your screen, you included. Client thread only. */
@@ -13,25 +13,43 @@ final class CrabCrowd
 	{
 		final CrabCostume costume = new CrabCostume();
 		final CrabPet pet;
+		final BigCrab big;
 		Player player;
 		CrabLook look;
 
-		Crabby(CrabPet pet)
+		Crabby(Client client)
 		{
-			this.pet = pet;
+			pet = new CrabPet(client);
+			big = new BigCrab(client);
 		}
 	}
 
-	private final Supplier<CrabPet> pets;
+	private final Client client;
 	private final Map<String, Crabby> crowd = new HashMap<>();
 
-	CrabCrowd(Supplier<CrabPet> pets)
+	CrabCrowd(Client client)
 	{
-		this.pets = pets;
+		this.client = client;
+	}
+
+	/** True for a player whose body is replaced by a Gemstone Crab. Asked many times per frame. */
+	boolean hides(Object thing)
+	{
+		if (thing instanceof Player)
+		{
+			for (Crabby crabby : crowd.values())
+			{
+				if (crabby.player == thing)
+				{
+					return crabby.big.showing();
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Dresses the players that have a look and puts everyone else back. */
-	void tick(Iterable<? extends Player> players, Map<String, CrabLook> looks)
+	void tick(Iterable<? extends Player> players, Map<String, CrabLook> looks, int petPercent, int bigPercent)
 	{
 		Map<String, Player> here = new HashMap<>();
 		for (Player player : players)
@@ -41,11 +59,19 @@ final class CrabCrowd
 			if (look != null && !look.human())
 			{
 				here.put(name, player);
-				Crabby crabby = crowd.computeIfAbsent(name, n -> new Crabby(pets.get()));
+				Crabby crabby = crowd.computeIfAbsent(name, n -> new Crabby(client));
 				crabby.player = player;
 				crabby.look = look;
 				crabby.costume.wear(player, look);
-				crabby.pet.follow(player, look.pet);
+				crabby.pet.follow(player, look.pet, petPercent);
+				if (look.body == CrabForm.GEMSTONE_CRAB)
+				{
+					crabby.big.show(player, bigPercent);
+				}
+				else
+				{
+					crabby.big.leave();
+				}
 			}
 		}
 		for (Iterator<Map.Entry<String, Crabby>> each = crowd.entrySet().iterator(); each.hasNext(); )
@@ -64,6 +90,7 @@ final class CrabCrowd
 		for (Crabby crabby : crowd.values())
 		{
 			crabby.pet.step(crabby.player);
+			crabby.big.step(crabby.player);
 		}
 	}
 
@@ -84,15 +111,20 @@ final class CrabCrowd
 		if (crabby != null)
 		{
 			crabby.costume.onAnimation(player);
+			if (player.getAnimation() != -1)
+			{
+				crabby.big.attack();
+			}
 		}
 	}
 
 	/** The world is loading, so everything drawn in it must go. */
-	void petsLeave()
+	void worldChanges()
 	{
 		for (Crabby crabby : crowd.values())
 		{
 			crabby.pet.leave();
+			crabby.big.leave();
 		}
 	}
 
@@ -120,6 +152,7 @@ final class CrabCrowd
 	private static void undress(Crabby crabby)
 	{
 		crabby.pet.leave();
+		crabby.big.leave();
 		crabby.costume.wear(crabby.player, CrabLook.HUMAN);
 	}
 }

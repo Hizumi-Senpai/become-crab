@@ -78,8 +78,9 @@ public class CrabCostumeTest
 		assertEquals("a sword swing becomes a pinch", AnimationID.HORROR_CRAB_ATTACK, body.get("Animation"));
 
 		costume.wear(me, CrabLook.at(10_000, true, true, true));
-		assertEquals(NpcID.GEMSTONE_CRAB, look.get("TransformedNpcId"));
+		assertEquals("the Gemstone Crab is drawn by BigCrab, not by the game", -1, look.get("TransformedNpcId"));
 
+		costume.wear(me, CRAB);
 		costume.wear(me, CrabLook.HUMAN);
 		assertEquals(-1, look.get("TransformedNpcId"));
 		for (Object[] pose : new Object[][]{{"IdlePoseAnimation", 808}, {"IdleRotateLeft", 823}, {"IdleRotateRight", 824}, {"WalkAnimation", 819},

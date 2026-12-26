@@ -75,13 +75,29 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 3, section = FORM)
+	@Range(min = 50, max = 300)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "petSize", name = "Crab pet size", description = "Makes crab pets smaller or bigger.", position = 3, section = FORM)
+	default int petSize()
+	{
+		return 100;
+	}
+
+	@Range(min = 15, max = 100)
+	@Units(Units.PERCENT)
+	@ConfigItem(keyName = "gemstoneSize", name = "Gemstone Crab size", description = "How big you are as the Gemstone Crab. 100% is as big as the real one.", position = 4, section = FORM)
+	default int gemstoneSize()
+	{
+		return 35;
+	}
+
+	@ConfigItem(keyName = "where", name = "Show my form", description = "Where you look like a crab.", position = 5, section = FORM)
 	default Where where()
 	{
 		return Where.EVERYWHERE;
 	}
 
-	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. Your crab count does not change.", position = 4, section = FORM)
+	@ConfigItem(keyName = "tryOn", name = "Try a form", description = "See a form before you unlock it. Your crab count does not change.", position = 6, section = FORM)
 	default TryOn tryOn()
 	{
 		return TryOn.OFF;

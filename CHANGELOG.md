@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (test version)
+
+- The Gemstone Crab form is much smaller by default and no longer has parts cut off. Its size can be changed
+- Crab pets are bigger, and their size can be changed
+
 ## 0.3.0 (test version)
 
 - What the crab says also shows in your chat box

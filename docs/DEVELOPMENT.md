@@ -14,14 +14,17 @@
 | `CrabFight`, `BurrowClock` | One crab: damage and time left |
 | `CrabRecords`, `CrabRun`, `CrabStyle` | What is saved per character |
 | `CrabForm`, `CrabLook` | The forms, and which parts show |
-| `CrabCostume`, `CrabPet`, `CrabCrowd` | Drawing the forms, for you and for others on the board |
+| `CrabCostume` | Claw, helmet and full crab, by changing the player |
+| `CrabPet`, `BigCrab`, `CrabModels` | Crabs drawn by the plugin: the pets and the Gemstone Crab body |
+| `CrabCrowd` | Who gets which form, you and others on the board |
 | `CrabBoard`, `Crabmate`, `BecomeCrabCard`, `BecomeCrabScore` | The live board and its messages |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
 | `FightBox`, `BoardBox`, `WayOutOverlay`, `CrabPanel` | What you see |
 
 ## Not proven in the game yet
 
-- How each form looks, how big the pets are, and whether hair or a beard shows through the helmet
+- The new Gemstone Crab body and the bigger pets. The other forms were checked in the game with 0.2.0
+- As a Gemstone Crab your real body is hidden, so others on the board who reach 10,000 crabs cannot be clicked on your screen
 - Whether the crab's climbing animation is seen when you wait at the next spot, which starts the chant
 - Which dropped items of other players the game shows you, which the ground value depends on
 - The live board between real players. So far it was tested with simulated clients

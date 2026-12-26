@@ -21,7 +21,7 @@ final class CrabCostume
 	/** What the game put in a slot that we changed, by slot. */
 	private final Integer[] real = new Integer[KitType.values().length];
 	private final int[] ours = new int[KitType.values().length];
-	private CrabForm body;
+	private boolean crab;
 	private int[] realPoses;
 
 	/** Makes the player look right. Safe to call every tick. */
@@ -37,7 +37,7 @@ final class CrabCostume
 			forget();
 			wearer = me;
 		}
-		if (body == null && looks.getTransformedNpcId() != NONE)
+		if (!crab && looks.getTransformedNpcId() != NONE)
 		{
 			return; // The game itself turned you into something, like a monkey.
 		}
@@ -45,22 +45,23 @@ final class CrabCostume
 		boolean changed = dress(slots, KitType.HANDS, look.claw ? worn(ItemID.HUNDRED_PIRATE_CRAB_SHELL_GAUNTLET) : null);
 		changed |= dress(slots, KitType.HEAD, look.helmet ? worn(ItemID.HUNDRED_PIRATE_CRAB_SHELL_HELM) : null);
 		changed |= dress(slots, KitType.HAIR, look.helmet ? BARE : null);
-		if (body != look.body)
+		boolean wanted = look.body == CrabForm.FULL_CRAB;
+		if (crab != wanted)
 		{
-			if (body == null)
+			crab = wanted;
+			looks.setTransformedNpcId(crab ? NpcID.HORROR_ROCKCRAB : NONE);
+			if (crab)
 			{
 				realPoses = poses(me);
 			}
-			body = look.body;
-			looks.setTransformedNpcId(body == null ? NONE : npc(body));
-			if (body == null)
+			else
 			{
 				setPoses(me, realPoses);
 				realPoses = null;
 			}
 			changed = true;
 		}
-		if (body != null)
+		if (crab)
 		{
 			holdPose(me);
 		}
@@ -84,9 +85,9 @@ final class CrabCostume
 	void onAnimation(Player me)
 	{
 		int now = me.getAnimation();
-		if (body != null && me == wearer && now != NONE && now != attack(body))
+		if (crab && me == wearer && now != NONE && now != AnimationID.HORROR_CRAB_ATTACK)
 		{
-			me.setAnimation(attack(body));
+			me.setAnimation(AnimationID.HORROR_CRAB_ATTACK);
 			me.setAnimationFrame(0);
 		}
 	}
@@ -94,7 +95,7 @@ final class CrabCostume
 	private void forget()
 	{
 		wearer = null;
-		body = null;
+		crab = false;
 		realPoses = null;
 		java.util.Arrays.fill(real, null);
 	}
@@ -126,30 +127,10 @@ final class CrabCostume
 		return false;
 	}
 
-	private static int npc(CrabForm body)
-	{
-		return body == CrabForm.GEMSTONE_CRAB ? NpcID.GEMSTONE_CRAB : NpcID.HORROR_ROCKCRAB;
-	}
-
-	private static int stand(CrabForm body)
-	{
-		return body == CrabForm.GEMSTONE_CRAB ? AnimationID.CRAB_BOSS_IDLE : AnimationID.HORROR_CRAB_READY;
-	}
-
-	private static int walk(CrabForm body)
-	{
-		return body == CrabForm.GEMSTONE_CRAB ? AnimationID.CRAB_BOSS_IDLE : AnimationID.HORROR_CRAB_WALK;
-	}
-
-	private static int attack(CrabForm body)
-	{
-		return body == CrabForm.GEMSTONE_CRAB ? AnimationID.CRAB_BOSS_ATTACK : AnimationID.HORROR_CRAB_ATTACK;
-	}
-
 	private void holdPose(Player me)
 	{
-		int stand = stand(body);
-		int walk = walk(body);
+		int stand = AnimationID.HORROR_CRAB_READY;
+		int walk = AnimationID.HORROR_CRAB_WALK;
 		if (me.getIdlePoseAnimation() != stand || me.getWalkAnimation() != walk)
 		{
 			setPoses(me, new int[]{stand, stand, stand, walk, walk, walk, walk, walk});
