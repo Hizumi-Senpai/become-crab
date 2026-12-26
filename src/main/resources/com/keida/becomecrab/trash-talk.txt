@@ -1,0 +1,34 @@
+CHAT|My grandma molts harder than that.
+CHAT|Is that your best weapon, or your only one?
+CHAT|I have barnacles that hit harder.
+CHAT|Do you come here often? You do. I counted.
+CHAT|I am not even using my good claw.
+CHAT|You know I just leave after ten minutes, right?
+CHAT|Tickles.
+CHAT|I have infinite health. Do you have infinite time?
+CHAT|You are starting to walk a bit sideways.
+CHAT|Nice hat. Would look better on a crab.
+CHAT|Everything becomes crab. Everything.
+CHAT|Are you still there? Blink twice.
+CHAT|Do not mind me, I am just a rock with feelings.
+CHAT|The last person who stood there is a crab now.
+CHAT|One of us. One of us.
+CHAT|Do my gems look big to you?
+CHAT|I am going to need you to exfoliate the left side too.
+CHAT|Your hands are looking a little... pinchy.
+MISS|Missed me. I am five tiles wide.
+MISS|How? I do not even move.
+MISS|I have zero defence. Zero.
+MISS|Were you aiming at the ground?
+MISS|Even the seagulls saw that one.
+MISS|I felt a breeze. Was that you?
+BIG_HIT|Ow! That was my favourite gem.
+BIG_HIT|Okay, that one I felt.
+BIG_HIT|Hey! Watch the shell!
+BIG_HIT|Who taught you that?
+BIG_HIT|Fine. That was a proper pinch.
+LEAVING|Bored now. Bye!
+LEAVING|Catch me if you can, slowpoke.
+LEAVING|Clean up my shell, would you?
+LEAVING|Same time in eighteen seconds?
+LEAVING|I left you some gems. You are welcome.
