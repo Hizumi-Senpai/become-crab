@@ -101,6 +101,14 @@ public class BecomeCrabPlugin extends Plugin
 	/** When the victory dance starts after a crab, and how long it waits for you to stand still. */
 	private static final int DANCE_AFTER_TICKS = 2;
 	private static final int DANCE_WAIT_TICKS = 15;
+	private static final int DANCE_EVERY = 100;
+	/** The countdown to a new form starts this close to it. */
+	private static final int ALMOST = 5;
+	private static final int CHATS_PER_CRAB = 2;
+	/** One in this many times the crab wants to talk, it is a talk with you. */
+	private static final int CHAT_CHANCE = 4;
+	private static final int CHAT_LINE_TICKS = 5;
+	private static final int AFTER_CHAT_TICKS = 40;
 	/** XP comes in with every hit, so it is only saved this often. */
 	private static final int SAVE_XP_TICKS = 100;
 	private static final String STYLE_KILLS = "kills_";
@@ -140,6 +148,7 @@ public class BecomeCrabPlugin extends Plugin
 	private final BurrowClock clock = new BurrowClock();
 	private final Random random = new Random();
 	private final CrabTalk talk = new CrabTalk(random);
+	private final CrabChats chats = new CrabChats(random);
 	private final Map<Skill, Integer> lastXp = new EnumMap<>(Skill.class);
 	private CrabRecords records = new CrabRecords();
 	private CrabCrowd crowd;
@@ -177,6 +186,10 @@ public class BecomeCrabPlugin extends Plugin
 	private boolean risen;
 	/** How far the summoning is, or 0 when there is none. */
 	private int ritual;
+	/** What is left of your talk with the crab, and when the next line comes. */
+	private final Queue<CrabChats.Line> chat = new ArrayDeque<>();
+	private int chatTick;
+	private int chatsLeft;
 	/** At which tick of the summoning each player joined in. */
 	private final Map<Player, Integer> joined = new HashMap<>();
 	/** The crab greets its child once per visit. */
@@ -261,6 +274,8 @@ public class BecomeCrabPlugin extends Plugin
 			warned = false;
 			risen = false;
 			metSon = false;
+			chat.clear();
+			chatsLeft = CHATS_PER_CRAB;
 			talk.hush(client.getTickCount() + 20);
 			if (npc.getAnimation() == AnimationID.CRAB_BOSS_SPAWN || client.getTickCount() - burrowTick < FRESH_TICKS)
 			{
@@ -416,6 +431,28 @@ public class BecomeCrabPlugin extends Plugin
 		}
 	}
 
+	/** The next line of your talk with the crab. */
+	private void chatOn(Player me)
+	{
+		if (crab == null || client.getTickCount() < chatTick || chat.isEmpty())
+		{
+			return;
+		}
+		CrabChats.Line line = chat.remove();
+		String words = line.words.replace("{name}", Names.clean(me.getName()));
+		chatTick = client.getTickCount() + CHAT_LINE_TICKS;
+		if (line.crab)
+		{
+			crabSays(words);
+			return;
+		}
+		speak(me, words);
+		if (config.talkInChat())
+		{
+			inChat("You", words);
+		}
+	}
+
 	private void letPlayersSpeak()
 	{
 		int tick = client.getTickCount();
@@ -491,6 +528,15 @@ public class BecomeCrabPlugin extends Plugin
 		greetSon(); // Family comes before chatter.
 		if (talk.ready(client.getTickCount()))
 		{
+			boolean special = record || hit.getAmount() == 0 || before > 0 && hit.getAmount() > before;
+			if (!special && chatsLeft > 0 && config.trashTalk() && config.chants() && random.nextInt(CHAT_CHANCE) == 0)
+			{
+				chatsLeft--;
+				chat.addAll(chats.pick(records.kills));
+				chatTick = client.getTickCount();
+				talk.hush(chatTick + chat.size() * CHAT_LINE_TICKS + AFTER_CHAT_TICKS);
+				return;
+			}
 			say(record ? Collections.singletonList(CrabTalk.Mood.RECORD) : hit.getAmount() == 0 ? Collections.singletonList(CrabTalk.Mood.MISS)
 				: before > 0 && hit.getAmount() > before ? Collections.singletonList(CrabTalk.Mood.BIG_HIT) : moods(), hit.getAmount());
 		}
@@ -612,7 +658,9 @@ public class BecomeCrabPlugin extends Plugin
 		CrabFight done = fight;
 		boolean counts = done != null && done.countsAsKill();
 		boolean first = counts && configManager.getRSProfileConfiguration(BecomeCrabConfig.GROUP, WELCOMED) == null;
-		say(Collections.singletonList(first ? CrabTalk.Mood.WELCOME : CrabTalk.Mood.LEAVING), 0);
+		CrabForm form = counts ? CrabForm.reachedAt(records.kills + 1) : null;
+		chat.clear();
+		say(Collections.singletonList(first ? CrabTalk.Mood.WELCOME : form != null ? CrabTalk.Mood.PINCH : CrabTalk.Mood.LEAVING), 0);
 		notifier.notify(config.burrowed(), "The Gemstone Crab has burrowed!");
 		burrowTick = client.getTickCount();
 		wayOutUntil = burrowTick + WAY_OUT_TICKS;
@@ -640,19 +688,23 @@ public class BecomeCrabPlugin extends Plugin
 		if (config.summary())
 		{
 			chat(String.format("Crab %,d: %,d damage, %s of the crab, %.1f DPS%s", records.kills, run.damage,
-				FightBox.percent(run.share), run.dps, place == 1 && records.board().size() > 1 ? ". New best!" : ".") + (first ? "" : toGo()));
+				FightBox.percent(run.share), run.dps, place == 1 && records.board().size() > 1 ? ". New best!" : ".") + (first ? "" : almost()));
 		}
-		CrabForm form = CrabForm.reachedAt(records.kills);
 		if (form != null)
 		{
-			chat("New crab form: " + form.title + "! " + form.story);
+			chat("New crab form: " + form.title + "! " + form.story + " Click it in the side panel to read its story.");
 		}
 		if (first)
 		{
 			save(WELCOMED, true);
 			show.start();
 		}
-		else
+		else if (form != null)
+		{
+			speakers.add(new Speaker(client.getLocalPlayer(), CrabTalk.Mood.OUCH, client.getTickCount() + ANSWER_TICKS));
+			danceSoon();
+		}
+		else if (records.kills % DANCE_EVERY == 0)
 		{
 			danceSoon();
 		}
@@ -664,6 +716,13 @@ public class BecomeCrabPlugin extends Plugin
 	{
 		CrabForm next = CrabForm.next(records.kills);
 		return next == null ? "" : String.format(" %,d more until your %s.", next.kills - records.kills, inSentence(next));
+	}
+
+	/** The same, but only when you are very close. */
+	private String almost()
+	{
+		CrabForm next = CrabForm.next(records.kills);
+		return next == null || next.kills - records.kills > ALMOST ? "" : toGo();
 	}
 
 	private static String inSentence(CrabForm form)
@@ -684,11 +743,15 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			speak(me, show.words());
 		}
+		if (show.hurts())
+		{
+			CrabCostume.flinch(me);
+		}
 		if (over)
 		{
 			show.stop();
 			danceSoon();
-			chat("That was a taste of what you can become." + toGo() + " All crab forms are in the side panel.");
+			chat("That was a taste of what you can become." + toGo() + " Every form and its story is in the side panel.");
 		}
 		int tick = client.getTickCount();
 		if (tick >= danceFrom && tick < danceUntil && crowd.dance(me))
@@ -732,6 +795,7 @@ public class BecomeCrabPlugin extends Plugin
 		}
 		ritual();
 		letPlayersSpeak();
+		chatOn(me);
 		perform(me);
 		crowd.tick(client.getTopLevelWorldView().players(), looks(me), config.petSize(), config.gemstoneSize(), config.sideways());
 	}
@@ -1039,8 +1103,9 @@ public class BecomeCrabPlugin extends Plugin
 		{
 			clientThread.invoke(() ->
 			{
-				if (config.tryOn() == BecomeCrabConfig.TryOn.DANCE)
+				if (config.tryOn() == BecomeCrabConfig.TryOn.PINCH)
 				{
+					say(Collections.singletonList(CrabTalk.Mood.WELCOME), 0);
 					show.start();
 				}
 				else
@@ -1073,6 +1138,7 @@ public class BecomeCrabPlugin extends Plugin
 		speakers.clear();
 		ritual = 0;
 		joined.clear();
+		chat.clear();
 	}
 
 	private List<GameObject> searchCaves()
@@ -1269,7 +1335,7 @@ public class BecomeCrabPlugin extends Plugin
 		facts.put("hit", String.valueOf(hit));
 		facts.put("gp", gp(litter));
 		CrabForm next = CrabForm.next(records.kills);
-		if (records.kills > 0 && next != null)
+		if (records.kills > 0 && next != null && next.kills - records.kills <= ALMOST)
 		{
 			facts.put("togo", String.format("%,d", next.kills - records.kills));
 			facts.put("next", inSentence(next));
@@ -1332,15 +1398,26 @@ public class BecomeCrabPlugin extends Plugin
 		String line = crab == null || !config.trashTalk() ? null : talk.say(client.getTickCount(), moods, facts(hit));
 		if (line != null)
 		{
-			crab.setOverheadText(line);
-			crab.setOverheadCycle(SPEECH_CYCLES);
-			if (config.talkInChat())
-			{
-				chatMessages.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(new ChatMessageBuilder()
-					.append(ChatColorType.HIGHLIGHT).append("Gemstone Crab: ").append(ChatColorType.NORMAL).append(line).build()).build());
-			}
+			crabSays(line);
 		}
 		return line != null;
+	}
+
+	private void crabSays(String line)
+	{
+		crab.setOverheadText(line);
+		crab.setOverheadCycle(SPEECH_CYCLES);
+		if (config.talkInChat())
+		{
+			inChat("Gemstone Crab", line);
+		}
+	}
+
+	/** A line in your chat box. Only you see it. */
+	private void inChat(String who, String line)
+	{
+		chatMessages.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(new ChatMessageBuilder()
+			.append(ChatColorType.HIGHLIGHT).append(who + ": ").append(ChatColorType.NORMAL).append(line).build()).build());
 	}
 
 	private void chat(String text)

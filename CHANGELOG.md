@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (test version)
+
+- The story: after your first crab it pinches you, and with each new form it pinches you again. Every form has a chapter to read in the side panel
+- You and the crab have short talks, which change as you turn into a crab
+- Many new lines
+- The crab dance is now only for a new form and every 100 crabs
+- The countdown to a new form only starts at 5 crabs to go
+
 ## 0.3.9 (test version)
 
 - Your first crab: the crab welcomes you, and for a few seconds you turn into the forms you could unlock. "First crab show" under "Try a form" plays it again

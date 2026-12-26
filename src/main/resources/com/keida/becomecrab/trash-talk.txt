@@ -141,10 +141,42 @@ SUMMONED|You summon me every ten minutes. Get a hobby.
 SUMMONED|{summoners} of you, and nobody brought a snack?
 SUMMONED|{summoners} voices call my name. {summoners} idiots.
 SUMMONED|A choir of {summoners}! And all of you off key.
-WELCOME|You did not run away. You are one of us now.
-WELCOME|First one is free. Soon you will be a crab too.
-WELCOME|You pinched me well. You have the gift.
-WELCOME|Do not fight the pinchy feeling.
-WELCOME|Welcome to the shell. There is no way out.
 CHAT|Only {togo} more until your {next}. Can you feel it?
 CHAT|{togo} more and you get your {next}. Then we talk.
+WELCOME|One more thing. Hold still. *PINCH*
+WELCOME|You stayed. You know what that means. *PINCH*
+WELCOME|Before I go... *PINCH*
+WELCOME|It is tradition. *PINCH*
+WELCOME|Give me your hand. No, the soft one. *PINCH*
+PINCH|You are ready for more. *PINCH*
+PINCH|Again. *PINCH* It gets easier.
+PINCH|You earned this one. *PINCH*
+PINCH|The last pinch was too small. *PINCH*
+PINCH|Look at you grow! *PINCH*
+OUCH|OW! Again?!
+OUCH|OW! Is that a... oh no.
+OUCH|OW! Why do I like it?
+OUCH|OW! I felt something grow!
+LEAVING|My shift is over.
+LEAVING|I left the oven on.
+LEAVING|You will miss me. You have missed me a lot already.
+LEAVING|Do not follow me. ...Fine, follow me.
+LEAVING|If anyone asks, you won.
+LEAVING|Time for my break. All eighteen seconds of it.
+LEAVING|I am not running away. I am walking away. Sideways.
+LEAVING|The pinch provides. Farewell!
+LEAVING|Down I go. Nobody touch my rock.
+CHAT|I had a name once. It had numbers in it.
+CHAT|I used to have a cape for every skill, you know.
+CHAT|They come for the XP. They stay for the pinch.
+CHAT|The old crabs say: hit, and be pinched.
+CHAT|There was an adventurer here before you. Nice guy. Crunchy now.
+CHAT|Ten thousand. That is all it took. Forget I said that.
+CHAT|Every crab here has a story. Most start with a sword.
+CHAT|Nobody is born with gems on their back. Think about it.
+CHAT|Somebody pinched me once, too. Look at me now.
+CHAT|Beautiful day to stand completely still.
+HALF_CRAB|The pinch is working. Slowly, but it is working.
+HALF_CRAB|I remember my first claw. I cried. Then I pinched someone.
+FULL_CRAB|So you finished the hard part. Now comes the shiny part.
+FULL_CRAB|You still use a weapon? Old habits, I suppose.

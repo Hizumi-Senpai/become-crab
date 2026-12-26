@@ -37,9 +37,9 @@ public class WelcomeShowTest
 			}
 			assertEquals(new ArrayList<>(Arrays.asList(null, CrabForm.BABY_CRAB, CrabForm.CLAW, CrabForm.HELMET, CrabForm.RAINBOW_CRAB, CrabForm.FULL_CRAB,
 				CrabForm.GEMSTONE_CRAB)), new ArrayList<>(seen));
-			assertEquals("each line once", 6, said.size());
+			assertEquals("each line once", 8, said.size());
 			assertNull("yourself again", show.form());
-			assertEquals("Crab! Crab! Crab!", show.words());
+			assertEquals("What... was THAT?!", show.words());
 			show.stop();
 			assertFalse(show.advance());
 			assertNull(show.words());

@@ -1,0 +1,34 @@
+0-0|C:New face. Soft hands.|Y:Thanks?|C:We will fix that.
+0-0|C:Stay ten minutes. I have something for you.|Y:Is it gems?|C:It is tradition.
+0-0|Y:Why is everyone here so... crabby?|C:You will see.
+1-9|C:How is the pinch?|Y:It itches.|C:Good. That means it is working.
+1-9|C:Do you dream of the sea yet?|Y:How do you know about that?|C:We all do.
+1-9|C:Show me your hand.|Y:Why?|C:No reason. Nice thumb. Enjoy it.
+1-9|Y:Is this pinch contagious?|C:Only to people who hit crabs.|Y:Oh no.
+1-9|Y:I think I walked sideways today.|C:They grow up so fast.
+1-49|Y:Why did you pinch me?|C:Someone pinched me once.|Y:Who?|C:Eat your sand.
+10-49|C:Your little one has my eyes.|Y:Please do not say that.
+10-49|C:Has the little one eaten?|Y:It ate my lunch.|C:Good.
+10-99|Y:Who keeps putting sand in my boots?|C:You do. At night.
+50-99|C:Nice claw.|Y:What claw?|C:Denial. That is the second stage.
+50-499|Y:I cannot open doors anymore.|C:Why would a crab need doors?
+50-999|C:High five!|Y:I only have two.|C:High two, then.
+100-249|C:How many of me do you see?|Y:All of them.|C:The eyestalks fit you.
+100-499|Y:I can see my own back.|C:And? How is it?|Y:Crunchy.
+250-499|C:You are molting.|Y:It is just dandruff.|C:That was your shoulder.
+250-999|Y:I buried all my gold in the sand.|C:Good.|Y:I forgot where.|C:Classic crab.
+500-999|C:Do you still remember your name?|Y:Of course. It is {name}.|C:For now.
+500-999|Y:There was a gem in my ear this morning.|C:Leave it. It will grow.
+1000-9999|C:Why are you still hitting me?|Y:Click. Clack.|C:Fair point.
+1000-9999|C:Cousin, this is getting awkward.|Y:Just ten more minutes.|C:That is what I said, once.
+1000-9999|Y:Is there still a human in here?|C:There was one in here too.|Y:What?|C:What?
+10000-|C:So. You know how this ends.|Y:I know how it starts.|C:Pinch the next one for me.
+10000-|Y:Were you like me once?|C:I had a whip and a dream.|Y:And now?|C:Gems.
+1-|Y:Does this hurt?|C:Only my feelings.
+1-|C:What do you do with all that XP?|Y:I look at it.|C:And they call ME a crab.
+1-|C:What is the plan after 99?|Y:200 million XP.|C:You need help.
+1-|Y:Why always ten minutes?|C:Union rules.
+1-|Y:Where do you go when you dig?|C:My other job.
+1-|C:You are not even watching me.|Y:I am!|C:What color is my biggest gem?|Y:...Shiny?
+1-|C:Hit me softer, I have a headache.|Y:You have a head?|C:Rude.
+1-|Y:Do you ever hit back?|C:I did. Once. Check your hand.

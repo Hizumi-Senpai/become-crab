@@ -14,19 +14,21 @@ final class CrabTalk
 	{
 		CHAT, MELEE, RANGED, MAGIC, WEAPON, LEVEL, ALONE, CROWD, TOP_PLAYER, TOP_IS_YOU, LAST_WINNER, RICH, HALF_CRAB, FULL_CRAB, SON,
 		MISS, BIG_HIT, RECORD, LEAVING, RISING,
-		/** Goodbye to someone who just beat their first crab. */
-		WELCOME,
+		/** Goodbye to someone who just beat their first crab, and to someone who just reached a new form. */
+		WELCOME, PINCH,
 		/** The answer to everyone who summoned the crab. */
 		SUMMONED,
 		/** Said by the players on the board, not by the crab. */
 		CHANT,
 		/** Said by a player who is a Gemstone Crab, back to the big one. */
-		CHILD
+		CHILD,
+		/** Said by a player who got pinched. */
+		OUCH
 	}
 
 	private static final int QUIET_TICKS = 50;
 	private static final int EXTRA_QUIET_TICKS = 50;
-	private static final int REMEMBERED = 15;
+	private static final int REMEMBERED = 25;
 	private static final int JUST_NOW = 3;
 
 	private final Map<Mood, List<String>> lines = new EnumMap<>(Mood.class);
