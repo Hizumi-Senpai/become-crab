@@ -3,7 +3,7 @@
 - This project is separate from Crab Training Lab. Nothing here may change that repository or its Plugin Hub submission.
 - Work happens on `dev/*` branches. `main` only gets versions that were tested in the game.
 - New Plugin Hub plugins over about 200k tokens do not get reviewed, so keep this one small.
-- Everything is client side. No automated input, no gameplay advantage, no data about other players leaves the computer. Your own data only leaves it after you press the join button.
+- Everything is client side. No automated input, no gameplay advantage, and nothing leaves the computer.
 - `./gradlew build` runs the tests. `./gradlew run` starts RuneLite with the plugin. On the test PC use `scripts/play-test.sh`, which reuses the existing test profile.
 
 ## Where things are
@@ -19,18 +19,15 @@
 | `WelcomeShow` | The forms you flash through after your first crab |
 | `CrabWalk` | The Gemstone Crab's walk, which the game does not have |
 | `CrabPet`, `BigCrab`, `CrabModels`, `CrabMoves` | Crabs drawn by the plugin: the pets and the Gemstone Crab body. `CrabMoves` resizes each frame after it is posed, never before |
-| `CrabCrowd` | Who gets which form, you and others on the board |
-| `CrabBoard`, `Crabmate`, `BecomeCrabCard`, `BecomeCrabScore` | The live board and its messages |
+| `CrabCrowd` | Puts a form on a player and takes it off again |
 | `CrabTalk`, `trash-talk.txt` | What the crab says |
-| `FightBox`, `BoardBox`, `WayOutOverlay`, `CrabPanel` | What you see |
+| `FightBox`, `WayOutOverlay`, `CrabPanel` | What you see |
 
 ## Not proven in the game yet
 
 - The new Gemstone Crab body and the bigger pets. The other forms were checked in the game with 0.2.0
-- As a Gemstone Crab your real body is hidden, so others on the board who reach 10,000 crabs cannot be clicked on your screen
 - Whether the crab's climbing animation is seen when you wait at the next spot, which starts the summoning
 - The Gemstone Crab's walk on the real model. It was drawn with a stand-in crab, and guesses that the legs are at the sides
 - Which dropped items of other players the game shows you, which the ground value depends on
-- The live board between real players. So far it was tested with simulated clients
 - Whether every hit is seen in a big crowd, which the damage share depends on
 - The full crab uses a RuneLite call marked for developer tools. NPC Morph on the Plugin Hub uses it too, but a reviewer could still object.

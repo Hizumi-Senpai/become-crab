@@ -80,14 +80,6 @@ HALF_CRAB|Welcome to the family. Please stop hitting me.
 RECORD|{hit}?! That is your best ever. I am almost proud.
 RECORD|New record. I will tell my grandkids about that one.
 RECORD|{hit} damage! Okay {name}, we get it.
-TOP_PLAYER|{top} is really doing a number on me.
-TOP_PLAYER|{top} hits harder than you. Just saying.
-TOP_PLAYER|Somebody stop {top}!
-TOP_PLAYER|Have you thought about asking {top} for tips?
-TOP_PLAYER|Look at {top} go! Oh, you are here too.
-TOP_IS_YOU|You are really doing a number on me, {name}.
-TOP_IS_YOU|{name} is winning. I am not happy about it.
-TOP_IS_YOU|Can someone else have a turn? {name} is hurting me.
 LAST_WINNER|{winner} did a number on me last time.
 LAST_WINNER|I still have a bruise from {winner}.
 LAST_WINNER|{winner} was crowned top crusher. Rude.

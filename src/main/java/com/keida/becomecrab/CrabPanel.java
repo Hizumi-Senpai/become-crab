@@ -60,54 +60,19 @@ class CrabPanel extends PluginPanel
 		}
 	}
 
-	/** A copy of the live board. */
-	static final class LiveView
-	{
-		final boolean atTheCrab;
-		final boolean joined;
-		final int world;
-		final List<Crabmate> ranking;
-		final Map<Integer, String> names = new HashMap<>();
-
-		LiveView(boolean atTheCrab, boolean joined, int world, List<Crabmate> ranking, IntFunction<String> itemName)
-		{
-			this.atTheCrab = atTheCrab;
-			this.joined = joined;
-			this.world = world;
-			this.ranking = ranking;
-			for (Crabmate mate : ranking)
-			{
-				for (int id : mate.gear)
-				{
-					names.computeIfAbsent(id, itemName::apply);
-				}
-			}
-		}
-	}
-
-	private final JPanel live = column();
 	private final JPanel mine = column();
-	private final Runnable join;
-	private final Runnable leave;
-	/** The player whose gear is open on the live board, or null. */
-	private Long openMate;
 	private final ItemManager items;
 	/** The board row that is open, by place, or 0. */
 	private int open;
 
-	CrabPanel(ItemManager items, Runnable join, Runnable leave)
+	CrabPanel(ItemManager items)
 	{
 		this.items = items;
-		this.join = join;
-		this.leave = leave;
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		setBorder(new EmptyBorder(10, 10, 10, 10));
 		add(text("Become Crab", GOLD, true));
 		add(Box.createVerticalStrut(8));
-		add(live);
-		add(Box.createVerticalStrut(12));
 		add(mine);
-		showLive(new LiveView(false, false, 0, Collections.emptyList(), id -> ""));
 		show(new View(new CrabRecords(), id -> ""));
 	}
 
@@ -118,71 +83,6 @@ class CrabPanel extends PluginPanel
 		column.setAlignmentX(LEFT_ALIGNMENT);
 		column.setBackground(ColorScheme.DARK_GRAY_COLOR);
 		return column;
-	}
-
-	/** Asks once, the first time, before anything is shared. */
-	boolean confirmJoin()
-	{
-		String message = "<html><div style='width:320px'><b>Join the live crab board?</b><br><br>"
-			+ "Others on the board will see your name, crab count, crab form, combat style and level, the gear you wear, and your damage.<br><br>"
-			+ "It works through a RuneLite party that anyone at this crab can join. Your other plugins may share more with a party, "
-			+ "like your health, prayer and place on the map. If you are in a party now, you leave it and return to it afterwards.<br><br>"
-			+ "You leave the board when you walk away, hop worlds or log out.</div></html>";
-		return JOptionPane.showConfirmDialog(this, message, "Become Crab", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) == JOptionPane.OK_OPTION;
-	}
-
-	void showLive(LiveView view)
-	{
-		live.removeAll();
-		live.add(text("Live crab board", GOLD, true));
-		live.add(Box.createVerticalStrut(4));
-		if (view.joined)
-		{
-			int others = view.ranking.size() - 1;
-			live.add(text("World " + view.world + (others < 1 ? ", nobody else yet" : others == 1 ? ", you and 1 other" : ", you and " + others + " others"), SOFT, false));
-			live.add(Box.createVerticalStrut(4));
-			for (int place = 1; place <= view.ranking.size(); place++)
-			{
-				addMate(view, place);
-			}
-		}
-		else
-		{
-			live.add(text(wide(view.atTheCrab ? "See everyone's DPS, level and gear. They will see yours too."
-				: "Go to the Gemstone Crab to join. You can compare DPS and gear with others there."), SOFT, false));
-		}
-		live.add(Box.createVerticalStrut(6));
-		JButton button = new JButton(view.joined ? "Leave crab board" : "Join crab board");
-		button.setFont(FontManager.getRunescapeBoldFont());
-		button.setFocusPainted(false);
-		button.setEnabled(view.joined || view.atTheCrab);
-		button.addActionListener(event -> (view.joined ? leave : join).run());
-		button.setAlignmentX(LEFT_ALIGNMENT);
-		button.setMaximumSize(new Dimension(Integer.MAX_VALUE, button.getPreferredSize().height));
-		live.add(button);
-		live.revalidate();
-		live.repaint();
-	}
-
-	private void addMate(LiveView view, int place)
-	{
-		Crabmate mate = view.ranking.get(place - 1);
-		JPanel row = row(place + ".  " + mate.name, String.format("%.1f DPS", mate.dps), mate.id == 0 ? GOLD : Color.WHITE);
-		onClick(row, () ->
-		{
-			openMate = openMate != null && openMate == mate.id ? null : mate.id;
-			showLive(view);
-		});
-		live.add(row);
-		if (openMate == null || openMate != mate.id)
-		{
-			return;
-		}
-		live.add(row(mate.style.title + " level", String.valueOf(mate.level), SOFT));
-		live.add(row("Damage", String.format("%,d", mate.damage) + " (" + FightBox.percent(mate.share) + ")", SOFT));
-		live.add(row("Biggest hit", String.valueOf(mate.biggestHit), SOFT));
-		live.add(row("Crabs", String.format("%,d", mate.kills), SOFT));
-		live.add(gear(mate.gear, view.names));
 	}
 
 	private static void onClick(JPanel row, Runnable action)

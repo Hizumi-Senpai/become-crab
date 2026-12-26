@@ -51,10 +51,7 @@ public interface BecomeCrabConfig extends Config
 	@ConfigSection(name = "Fight box and alerts", description = "The box on screen and the notifications.", position = 1)
 	String FIGHT = "fight";
 
-	@ConfigSection(name = "Live board", description = "Compare with others at the crab. Join with the button in the side panel.", position = 2)
-	String LIVE = "live";
-
-	@ConfigSection(name = "Fun", description = "Extras.", position = 3)
+	@ConfigSection(name = "Fun", description = "Extras.", position = 2)
 	String FUN = "fun";
 
 	@ConfigItem(keyName = "showPet", name = "Crab pet", description = "A crab follows you, from 10 crabs.", position = 0, section = FORM)
@@ -168,18 +165,6 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "showBoard", name = "Board on screen", description = "Shows the live board on screen while you are on it.", position = 0, section = LIVE)
-	default boolean showBoard()
-	{
-		return true;
-	}
-
-	@ConfigItem(keyName = "showOthers", name = "See other crabs", description = "Shows the crab forms of others on the board.", position = 1, section = LIVE)
-	default boolean showOthers()
-	{
-		return true;
-	}
-
 	@ConfigItem(keyName = "trashTalk", name = "Trash talk", description = "The crab has opinions about your damage.", position = 0, section = FUN)
 	default boolean trashTalk()
 	{
@@ -192,7 +177,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "chants", name = "Players talk back", description = "You and the others on the live board summon the crab with your arms up when it rises, and Gemstone Crabs answer their father. Only on your screen, nothing is really said.", position = 2, section = FUN)
+	@ConfigItem(keyName = "chants", name = "Talk back", description = "You summon the crab with your arms up when it rises, and answer it as a Gemstone Crab. Only on your screen, nothing is really said.", position = 2, section = FUN)
 	default boolean chants()
 	{
 		return true;

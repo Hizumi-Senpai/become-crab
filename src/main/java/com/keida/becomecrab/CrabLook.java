@@ -38,30 +38,6 @@ final class CrabLook
 		return pet == null && !claw && !helmet && body == null;
 	}
 
-	/** This look as one number, to send to others. */
-	int code()
-	{
-		return (pet == null ? 0 : pet.ordinal() + 1) | (claw ? 1 << 4 : 0) | (helmet ? 1 << 5 : 0) | (body == null ? 0 : body.ordinal() + 1 << 8);
-	}
-
-	/** Reads a look from someone else. Parts that make no sense are left out. */
-	static CrabLook fromCode(int code)
-	{
-		return new CrabLook(form(code & 15, PETS), (code >> 4 & 1) == 1, (code >> 5 & 1) == 1, form(code >> 8 & 15, BODIES));
-	}
-
-	private static CrabForm form(int number, CrabForm[] allowed)
-	{
-		for (CrabForm form : allowed)
-		{
-			if (form.ordinal() + 1 == number)
-			{
-				return form;
-			}
-		}
-		return null;
-	}
-
 	private static CrabForm best(int kills, CrabForm[] bestFirst)
 	{
 		for (CrabForm form : bestFirst)
