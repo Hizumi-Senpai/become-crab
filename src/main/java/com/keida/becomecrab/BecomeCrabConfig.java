@@ -198,7 +198,7 @@ public interface BecomeCrabConfig extends Config
 		return true;
 	}
 
-	@ConfigItem(keyName = "everyoneSummons", name = "Everyone summons", description = "Players without this plugin raise their arms for the crab too. Only on your screen.", position = 3, section = FUN)
+	@ConfigItem(keyName = "everyoneSummons", name = "Everyone summons", description = "Players without this plugin raise their arms for the crab too. Only on your screen. Turn it on next to the crab to see it right away.", position = 3, section = FUN)
 	default boolean everyoneSummons()
 	{
 		return true;

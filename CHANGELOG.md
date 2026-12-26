@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7 (test version)
+
+- In the summoning, players who are already fighting raise their arms too, and players who arrive late join in
+- Turning on "Everyone summons" next to the crab starts a summoning right away
+
 ## 0.3.6 (test version)
 
 - Everyone near the crab raises their arms in the summoning, also players without the plugin. "Everyone summons" can be turned off

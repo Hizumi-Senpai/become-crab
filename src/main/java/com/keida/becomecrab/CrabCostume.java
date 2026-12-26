@@ -71,13 +71,14 @@ final class CrabCostume
 		}
 	}
 
-	/** Throws the arms up, or the claws. Leaves a player alone who is busy or is something else. */
-	static void cheer(Player player)
+	/** Throws the arms up, or the claws. Leaves a player alone who is something else. */
+	static void cheer(Player player, boolean again, boolean overSwing)
 	{
 		PlayerComposition looks = player.getPlayerComposition();
 		int body = looks == null ? NONE : looks.getTransformedNpcId();
 		int move = body == NpcID.HORROR_ROCKCRAB ? AnimationID.HORROR_CRAB_ATTACK : AnimationID.EMOTE_CHEER;
-		if (body != NONE && body != NpcID.HORROR_ROCKCRAB || player.getAnimation() != NONE && player.getAnimation() != move)
+		int now = player.getAnimation();
+		if (body != NONE && body != NpcID.HORROR_ROCKCRAB || now == move && !again || now != NONE && now != move && !overSwing)
 		{
 			return;
 		}

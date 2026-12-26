@@ -132,17 +132,20 @@ final class CrabCrowd
 		}
 	}
 
-	/** Arms up for the crab. Only on this screen. */
-	void cheer(Player player)
+	/** Arms up for the crab. Only on this screen. Again starts it over, and over a swing also goes when busy. */
+	void cheer(Player player, boolean again, boolean overSwing)
 	{
 		Crabby crabby = find(player);
 		if (crabby != null && crabby.big.showing())
 		{
-			crabby.big.attack();
+			if (again)
+			{
+				crabby.big.attack();
+			}
 		}
 		else
 		{
-			CrabCostume.cheer(player);
+			CrabCostume.cheer(player, again, overSwing);
 		}
 	}
 

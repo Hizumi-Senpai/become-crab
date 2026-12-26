@@ -72,6 +72,9 @@ public class BecomeCrabPlugin extends Plugin
 	private static final int SUMMON_DISTANCE = 16 * Perspective.LOCAL_TILE_SIZE;
 	private static final int REPLY_BEAT = 8;
 	private static final int HAIL_BEAT = 11;
+	/** Until then, players who arrive still join in. */
+	private static final int LAST_BEAT = 30;
+	private static final int ARMS_UP_TICKS = 2 * CHEER_TICKS;
 	private static final int CHANT_TICKS = 5;
 	private static final int ANSWER_TICKS = 4;
 	private static final int MAX_LEVEL = 99;
@@ -149,6 +152,8 @@ public class BecomeCrabPlugin extends Plugin
 	private boolean risen;
 	/** How far the summoning is, or 0 when there is none. */
 	private int ritual;
+	/** At which tick of the summoning each player joined in. */
+	private final Map<Player, Integer> joined = new HashMap<>();
 	/** The crab greets its child once per visit. */
 	private boolean metSon;
 	private int burrowTick = -FRESH_TICKS;
@@ -253,13 +258,19 @@ public class BecomeCrabPlugin extends Plugin
 		risen = true;
 		if (config.chants())
 		{
-			talk.hush(client.getTickCount() + 20);
-			ritual = 1;
+			summon();
 		}
 		else
 		{
 			say(Collections.singletonList(CrabTalk.Mood.RISING), 0);
 		}
+	}
+
+	private void summon()
+	{
+		talk.hush(client.getTickCount() + 20);
+		joined.clear();
+		ritual = 1;
 	}
 
 	/** One tick of the ritual: all chant with their arms up, the crab answers, and all hail it. */
@@ -277,10 +288,6 @@ public class BecomeCrabPlugin extends Plugin
 			{
 				speak(player, SUMMONS[beat / 2]);
 			}
-			if (beat % CHEER_TICKS == 1)
-			{
-				summoners().forEach(crowd::cheer);
-			}
 		}
 		else if (beat == REPLY_BEAT)
 		{
@@ -292,7 +299,31 @@ public class BecomeCrabPlugin extends Plugin
 			{
 				speakers.add(new Speaker(player, CrabTalk.Mood.CHANT, client.getTickCount() + random.nextInt(CHANT_TICKS)));
 			}
+		}
+		else if (beat == LAST_BEAT)
+		{
 			ritual = 0;
+			joined.clear();
+			return;
+		}
+		raiseArms(beat);
+	}
+
+	/**
+	 * Keeps the arms up while all chant. Most players are already fighting by
+	 * then, so this goes over their swings. Whoever comes out of the cave later
+	 * still joins in. Your own swings are left alone.
+	 */
+	private void raiseArms(int beat)
+	{
+		Player me = client.getLocalPlayer();
+		for (Player player : summoners())
+		{
+			int since = beat - joined.computeIfAbsent(player, p -> beat);
+			if (since < ARMS_UP_TICKS)
+			{
+				crowd.cheer(player, since % CHEER_TICKS == 0, player != me);
+			}
 		}
 	}
 
@@ -854,9 +885,17 @@ public class BecomeCrabPlugin extends Plugin
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if (BecomeCrabConfig.GROUP.equals(event.getGroup()) && "importKills".equals(event.getKey()))
+		if (!BecomeCrabConfig.GROUP.equals(event.getGroup()))
+		{
+			return;
+		}
+		if ("importKills".equals(event.getKey()))
 		{
 			clientThread.invoke(this::load);
+		}
+		else if ("everyoneSummons".equals(event.getKey()) && config.everyoneSummons() && config.chants())
+		{
+			clientThread.invoke(this::summon); // Shows right away what it does.
 		}
 	}
 
@@ -873,6 +912,7 @@ public class BecomeCrabPlugin extends Plugin
 		lastScore = null;
 		speakers.clear();
 		ritual = 0;
+		joined.clear();
 	}
 
 	private List<GameObject> searchCaves()
